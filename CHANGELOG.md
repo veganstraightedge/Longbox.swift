@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Needs ComicInfo.swift 1.13.0**, for its `FilenameCleaner` and the `{series:sort}` and `{volume:N}` template tokens.
 - **`Library.save()` always writes `version` and `created`**, as well as `updated` and `id`, and no other defaults.
 - **Scans skip `Scripts/` folders at any depth**, as they already did hidden and `_longbox…` ones.
 - **An unknown search field is an error** (`batman:year`), as the library format now says. A colon after anything but letters (`12:30`) is still text.

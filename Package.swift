@@ -21,7 +21,7 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/veganstraightedge/ComicInfo.swift.git", from: "1.12.0"),
+    .package(url: "https://github.com/veganstraightedge/ComicInfo.swift.git", from: "1.13.0"),
     .package(url: "https://github.com/veganstraightedge/ComicBook.swift.git", from: "0.9.2"),
     .package(url: "https://github.com/jpsim/Yams.git", from: "6.3.0"),
     .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),

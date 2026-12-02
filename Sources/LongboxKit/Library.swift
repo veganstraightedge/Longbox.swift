@@ -79,8 +79,13 @@ extension Longbox {
     public var stateFolder: URL { metadataRoot.appending(path: Self.stateFolderName) }
 
     /// Writes ``configuration`` to `_longbox.yml`, restamping `updated`.
+    ///
+    /// Besides the keys it was read with, it writes `version`, `created`, `updated` and `id`; other
+    /// settings left at their defaults aren't written out.
     public mutating func save() throws {
+      configuration.version = configuration.version
       configuration.updated = Date()
+      if configuration.created == nil { configuration.created = configuration.updated }
       try Self.write(configuration, to: metadataRoot)
     }
 

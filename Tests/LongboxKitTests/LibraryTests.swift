@@ -64,6 +64,19 @@ import Testing
     #expect(reopened.configuration.id == library.id)
   }
 
+  @Test func savingWritesVersionCreatedUpdatedAndIDButNoDefaults() throws {
+    let folder = try Fixtures.copy("configs/bare")
+    var library = try Longbox.Library(at: folder)
+    try library.save()
+    let yaml = try String(contentsOf: folder.appending(path: "_longbox.yml"), encoding: .utf8)
+    for key in ["name:", "version: 1", "created:", "updated:", "id:"] {
+      #expect(yaml.contains(key), "\(key)")
+    }
+    for key in ["organize", "content_roots", "filename_template", "publishers"] {
+      #expect(!yaml.contains(key), "\(key)")
+    }
+  }
+
   @Test func idIsStableBeforeTheFirstSave() throws {
     let library = try Longbox.Library(at: Fixtures.url("configs/minimal"))
     #expect(library.id == library.id)

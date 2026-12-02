@@ -14,7 +14,8 @@ struct LongboxCommand: ParsableCommand {
     version: Longbox.version,
     subcommands: [
       InitCommand.self, ScanCommand.self, SearchCommand.self, PublishersCommand.self, SeriesCommand.self,
-      IssuesCommand.self, ListsCommand.self, OrganizeCommand.self, ImportCommand.self, CleanCommand.self,
+      IssuesCommand.self, ListsCommand.self, SmartListsCommand.self, FavoritesCommand.self, EditCommand.self,
+      OrganizeCommand.self, ImportCommand.self, CleanCommand.self,
       DoctorCommand.self, PendingCommand.self, SyncCommand.self, ConfigCommand.self, VersionCommand.self,
     ]
   )

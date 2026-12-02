@@ -45,10 +45,13 @@ longbox scan
 longbox search QUERY…
 longbox publishers | series | issues [QUERY…]
 longbox lists [new NAME | show NAME | add NAME FILE… | remove NAME INDEX | move NAME FROM TO | delete NAME]
+longbox smart-lists [new NAME QUERY… | show NAME | delete NAME]
+longbox favorites [add|remove FILE…]
+longbox edit FILE… --set Element=Value…
 longbox organize [--dry-run]
 longbox import FILE… [--move]
 longbox clean [--dry-run]
-longbox doctor
+longbox doctor [--deep]
 longbox pending [apply]
 longbox sync DESTINATION
 longbox config [KEY [add|remove VALUE…]]

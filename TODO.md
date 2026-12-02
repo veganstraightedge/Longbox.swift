@@ -2,9 +2,9 @@
 
 ## TODO
 
-- Cover thumbnails (`covers/<fingerprint>.jpg` beside the index).
-- A CLI way to queue metadata edits (`longbox pending` only lists and applies them; edits are queued through `Library.queueEdit`).
-- Smart lists and favorites in the CLI (the library has them; the spec's CLI doesn't list commands for them).
+- Cover thumbnails (`covers/<fingerprint>.jpg` beside the index), once ComicBook.swift releases its thumbnail API.
+- `longbox metadata fetch|apply` through ComicInfoLocal.swift and the Metron, Comic Vine and GCD sources.
+- `longbox sources list|search|download` through ComicBookSource.swift.
 
 ## Decisions to review
 
@@ -37,3 +37,4 @@
 - Stored paths are updated only where a reference's root and path were exactly the moved issue's (not by metadata id, which a duplicate can share). They're updated after each move, rereading every List; batch them if organizing a big library turns out slow.
 - A folder counts as left empty when it holds nothing but hidden files (such as `.DS_Store`), which are removed with it.
 - Publisher learning trusts an issue's own publisher when it came from ComicInfo.xml, sits in that publisher's folder, or is a known publisher or alias; a file-name `[Bracket]` that's none of these is ignored. A learned series folder is matched in any case, but the new file's folder keeps the case the template gives (`sandman, The v02 (1989)`); on a case-insensitive volume that's the same folder.
+- New CLI commands not in the spec: `smart-lists`, `favorites`, `edit FILE… --set Element=Value`. `edit` queues each edit, then applies every pending change whose roots are reachable (so it also applies older queued ones).

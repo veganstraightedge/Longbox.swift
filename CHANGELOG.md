@@ -15,4 +15,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Longbox.ContentRootMarker`**: `refreshMarkersAndBackups()` writes `_longbox-content.yml` into each reachable content root that isn't the metadata root, and refreshes the copy of `_longbox.yml` and `_longbox/` in its `_longbox-backup/`.
 - **`Longbox.Fingerprint`**: the SHA-256 of a file's first and last 64 KiB (or of the whole file, when it's small), so an issue can be found again after it's renamed or moved.
 - **`Longbox.MetadataIdentifiers`**: an issue's Metron slug, Comic Vine id and Grand Comics Database id, read from its `Web` links.
+- **`Longbox.FilenameParser`**: reads the series, volume, number, year, `[Publisher]` and `@Tags` from a file name, by `issues.rb`'s rules.
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

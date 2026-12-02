@@ -3,7 +3,6 @@
 ## TODO
 
 - Cover thumbnails (`covers/<fingerprint>.jpg` beside the index), once ComicBook.swift releases its thumbnail API.
-- `longbox metadata fetch|apply` through ComicInfoLocal.swift and the Metron, Comic Vine and GCD sources.
 - `longbox sources list|search|download` through ComicBookSource.swift.
 
 ## Decisions to review
@@ -38,3 +37,5 @@
 - A folder counts as left empty when it holds nothing but hidden files (such as `.DS_Store`), which are removed with it.
 - Publisher learning trusts an issue's own publisher when it came from ComicInfo.xml, sits in that publisher's folder, or is a known publisher or alias; a file-name `[Bracket]` that's none of these is ignored. A learned series folder is matched in any case, but the new file's folder keeps the case the template gives (`sandman, The v02 (1989)`); on a case-insensitive volume that's the same folder.
 - New CLI commands not in the spec: `smart-lists`, `favorites`, `edit FILE… --set Element=Value`. `edit` queues each edit, then applies every pending change whose roots are reachable (so it also applies older queued ones).
+- Metadata: `fetch` fetches full details for each online source's best match only (`--limit N` for more), since ComicInfoLocal matches only kept issue details, not kept searches. Match ids are ComicInfoLocal's (`metron-31660`). `apply` without `--offline` fetches first, then takes `--match` or the best kept match. The query is the issue's series, number, volume, year and publisher. The online path (`fetch` against the live APIs) has no tests, as tests don't use the network; the cache path is tested with ComicInfoLocal's recorded `raw/` fixtures.
+- Credentials file keys are `metron_token` and `comic_vine_api_key`; the file is refused when any group or other permission bit is set. The CLI user agent is `Longbox/<version>`.

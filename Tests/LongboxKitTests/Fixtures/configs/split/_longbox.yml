@@ -1,0 +1,15 @@
+---
+version: 1
+created: '2025-12-25T22:17:27Z'
+updated: '2025-12-25T22:17:27Z'
+id: 3d2b1a00-0000-4000-8000-000000000001
+name: Split Library
+organize: false
+filename_template: "{series} #{number:3} ({year})"
+content_roots:
+- id: main
+  path: "."
+- id: archive
+  path: "/Volumes/Longbox Drive That Is Not Plugged In/Longbox"
+inbox_root: main
+publishers_root: archive

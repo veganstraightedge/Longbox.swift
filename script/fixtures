@@ -1,0 +1,121 @@
+#!/usr/bin/env ruby
+# Builds the fixture library in Tests/LongboxKitTests/Fixtures/library/.
+#
+# The comics it makes are committed; the tests never build them. Run it again only to change them:
+#   rv run ruby script/fixtures
+
+require 'base64'
+require 'fileutils'
+require 'tmpdir'
+
+ROOT     = File.expand_path('..', __dir__)
+LIBRARY  = File.join(ROOT, 'Tests/LongboxKitTests/Fixtures/library')
+COMICS   = File.expand_path('../comicbook/spec/fixtures', ROOT)
+ONE_PIXEL_PNG = Base64.decode64(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+)
+
+def comic_info(fields)
+  elements = fields.map { |name, value| "  <#{name}>#{value}</#{name}>" }.join("\n")
+  <<~XML
+    <?xml version="1.0" encoding="utf-8"?>
+    <ComicInfo xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    #{elements}
+    </ComicInfo>
+  XML
+end
+
+def make_cbz(path, pages:, info: nil)
+  FileUtils.mkdir_p(File.dirname(path))
+  FileUtils.rm_f(path)
+
+  Dir.mktmpdir do |folder|
+    pages.each { |name, bytes| File.binwrite(File.join(folder, name), bytes) }
+    File.write(File.join(folder, 'ComicInfo.xml'), comic_info(info)) if info
+    entries = Dir.children(folder).sort
+    entries.each { File.utime(Time.utc(2026, 1, 1), Time.utc(2026, 1, 1), File.join(folder, it)) }
+    system('zip', '-X', '-q', '-0', path, *entries, chdir: folder, exception: true)
+  end
+end
+
+FileUtils.rm_rf(LIBRARY)
+FileUtils.mkdir_p(LIBRARY)
+
+File.write(File.join(LIBRARY, '_longbox.yml'), <<~YAML)
+  ---
+  version: 1
+  created: '2025-12-25T22:17:27Z'
+  updated: '2026-12-02T01:00:35Z'
+  id: 0f6c8a52-3c1e-4d55-9a0b-6f1d2e3c4b5a
+  exceptions:
+  - "(Maybe)"
+  publishers:
+  - DC Comics
+  - Image
+  publisher_aliases:
+    DC Comics:
+    - DC
+    Image:
+    - Image Comics
+  tags:
+  - "(digital)"
+  - "(Son of Ultron-Empire)"
+  - "(Maybe)"
+YAML
+
+saga_one = File.join(LIBRARY, 'Publishers/Image/Saga v01 (2012)/Saga v01 001 (2012).cbz')
+make_cbz(
+  saga_one,
+  pages: { '01.png' => ONE_PIXEL_PNG, '02.png' => ONE_PIXEL_PNG },
+  info: {
+    'Title' => 'Chapter One',
+    'Series' => 'Saga',
+    'Number' => '1',
+    'Volume' => '1',
+    'Summary' => 'Two soldiers from opposite sides of a war fall in love.',
+    'Year' => '2012',
+    'Month' => '3',
+    'Writer' => 'Brian K. Vaughan',
+    'Penciller' => 'Fiona Staples',
+    'Publisher' => 'Image Comics',
+    'Genre' => 'Science Fiction, Fantasy',
+    'Web' => 'https://metron.cloud/issue/saga-2012-1/ https://comicvine.gamespot.com/saga-1/4000-325014/',
+    'PageCount' => '2',
+    'Characters' => 'Alana, Marko, Hazel',
+  }
+)
+
+make_cbz(
+  File.join(LIBRARY, 'Publishers/Image/Saga v01 (2012)/Saga v01 003 (2012).cbz'),
+  pages: { '01.jpg' => Random.new(42).bytes(200_000) },
+  info: {
+    'Series' => 'Saga',
+    'Number' => '3',
+    'Volume' => '1',
+    'Year' => '2012',
+    'Writer' => 'Brian K. Vaughan',
+    'Penciller' => 'Fiona Staples',
+    'Publisher' => 'Image Comics',
+    'Web' => 'https://www.comics.org/issue/1003/',
+  }
+)
+
+make_cbz(
+  File.join(LIBRARY, 'Publishers/DC Comics/Sandman, The v02 (1989)/Sandman, The v02 001 (1989).cbz'),
+  pages: { '01.png' => ONE_PIXEL_PNG }
+)
+File.write(File.join(LIBRARY, 'Publishers/DC Comics/Sandman, The v02 (1989)/.hidden.cbz'), 'not scanned')
+
+make_cbz(
+  File.join(LIBRARY, 'Inbox/Saga_002 (Image) (2012) (digital) (Son of Ultron-Empire).cbz'),
+  pages: { '01.png' => ONE_PIXEL_PNG }
+)
+FileUtils.cp(saga_one, File.join(LIBRARY, 'Inbox/Saga v01 001 (2012) copy.cbz'))
+File.write(File.join(LIBRARY, 'Inbox/broken.cbz'), "This is not a zip archive.\n")
+FileUtils.cp(File.join(COMICS, 'cbr/with_comicinfo.cbr'), File.join(LIBRARY, 'Inbox/with_comicinfo.cbr'))
+File.write(File.join(LIBRARY, 'Inbox/notes.txt'), "Not a comic.\n")
+
+make_cbz(File.join(LIBRARY, 'Scripts/skipped.cbz'), pages: { '01.png' => ONE_PIXEL_PNG })
+make_cbz(File.join(LIBRARY, '_longbox-backup/skipped.cbz'), pages: { '01.png' => ONE_PIXEL_PNG })
+
+puts "Built #{LIBRARY}"

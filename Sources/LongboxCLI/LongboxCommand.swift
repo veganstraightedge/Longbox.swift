@@ -12,6 +12,9 @@ struct LongboxCommand: ParsableCommand {
     commandName: "longbox",
     abstract: "Manage a library of comic books: organize, search, read lists, sync.",
     version: Longbox.version,
-    subcommands: [VersionCommand.self]
+    subcommands: [
+      InitCommand.self, ScanCommand.self, SearchCommand.self, PublishersCommand.self, SeriesCommand.self,
+      IssuesCommand.self, ListsCommand.self, ConfigCommand.self, VersionCommand.self,
+    ]
   )
 }

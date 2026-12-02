@@ -14,6 +14,41 @@ dependencies: [
 ]
 ```
 
+## Usage
+
+```swift
+import LongboxKit
+
+let library = try Longbox.Library(at: URL(filePath: "/Users/me/Movies/Longbox"))
+let index = try Longbox.Index(at: Longbox.Index.defaultURL(libraryID: library.id))
+try library.scan(into: index)
+
+let issues = try library.search(Longbox.SearchQuery(#"publisher:Image writer:"Brian K" read:no"#), in: index)
+
+var list = try library.createReadingList(named: "Summer Reading")
+list.items.append(issues[0].reference)
+try library.save(&list)
+```
+
+- A library has one **metadata root** (`_longbox.yml` and `_longbox/`) and one or more **content roots** (the comic files). `_longbox.yml` from the scripts era, with `sync_destination`, is migrated on load.
+- The **index** is SQLite with FTS5. A scan reads only changed files and keeps the rows of content roots that aren't reachable, so a library can be searched with its drive unplugged.
+- **Issue details** come from each comic's `ComicInfo.xml`, or else its file and folder names.
+- **Lists**, **smart lists**, **favorites** and **reading progress** are YAML files in `_longbox/`. They point at issues by metadata id, fingerprint, and path, so they survive renames and moves.
+
+## Command-line tool
+
+```sh
+longbox init [PATH]
+longbox scan
+longbox search QUERY…
+longbox publishers | series | issues [QUERY…]
+longbox lists [new NAME | show NAME | add NAME FILE… | remove NAME INDEX | move NAME FROM TO | delete NAME]
+longbox config [KEY [add|remove VALUE…]]
+longbox version
+```
+
+Every command that works on a library takes `--library PATH`. Without it, it's the current folder if that's a library, else `$LONGBOX_LIBRARY`, else `~/Movies/Longbox`. The index lives in `$XDG_DATA_HOME/longbox/<library id>/` (by default `~/.local/share/longbox/`).
+
 ## Requirements
 
 - Swift 6.4+

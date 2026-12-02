@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`Index.coverURL(fingerprint:indexURL:)`** and **`Index.coversFolder(indexURL:)`**: where a cover thumbnail is, without opening the index.
+- **When an issue was added**: an `added` column in the index (`IssueDetails.added`), the time the file was first seen, kept when it changes or moves. An older index gets the column, filled with each file's modification time. The OPDS server's Recently Added sorts by it. Documented in `doc/library-format.md`.
 - **`Library.applyPendingChange(_:index:originals:force:)`**: applies one queued change; with `force`, even though its file changed since it was queued. A missing issue or a taken destination is still a conflict. `longbox pending` lists each change's id, and `longbox pending apply --force ID` forces one.
 - **`Library.inProgressIssues(in:)`**: issues left past their first page and not read, most recently read first, from one pass over the progress files.
 - **Exact search matches**: `field:=value` or `field:="quoted value"` matches the whole value, in any case (`publisher:=Image` finds Image, not Image Comics), and `field:=""` matches issues without one (`SearchTerm.exactField`). Documented in `doc/library-format.md`.

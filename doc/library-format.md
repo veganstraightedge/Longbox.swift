@@ -194,7 +194,7 @@ CREATE TABLE issues (
   publisher TEXT, imprint TEXT, writer TEXT, penciller TEXT, inker TEXT, colorist TEXT, letterer TEXT,
   cover_artist TEXT, editor TEXT, summary TEXT, genre TEXT, tags TEXT, characters TEXT, teams TEXT,
   story_arc TEXT, web TEXT, page_count INTEGER, manga TEXT, age_rating TEXT,
-  metron TEXT, comic_vine TEXT, gcd TEXT,
+  metron TEXT, comic_vine TEXT, gcd TEXT, added REAL,
   UNIQUE (root, path)
 );
 CREATE VIRTUAL TABLE issues_fts USING fts5(
@@ -205,6 +205,8 @@ CREATE VIRTUAL TABLE issues_fts USING fts5(
 ```
 
 A scan updates only files whose `size` or `mtime` changed, removes rows for files gone from **reachable** roots, and never touches rows of unreachable roots (that's what makes offline browsing work).
+
+`added` is when the index first saw the file (seconds since 1970, like `mtime`). It's kept when the file changes, moves or is renamed through Longbox, and Recently Added sorts by it, newest first. An index made before it gets the column with each row's `mtime`.
 
 ## Search query syntax
 

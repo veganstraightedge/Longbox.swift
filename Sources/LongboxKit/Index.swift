@@ -18,7 +18,7 @@ extension Longbox {
       "publisher", "imprint", "writer", "penciller", "inker", "colorist", "letterer",
       "cover_artist", "editor", "summary", "genre", "tags", "characters", "teams",
       "story_arc", "web", "page_count", "manga", "age_rating",
-      "metron", "comic_vine", "gcd",
+      "metron", "comic_vine", "gcd", "added",
     ]
 
     /// The columns of `issues_fts`, which full-text search looks in.
@@ -54,6 +54,7 @@ extension Longbox {
       database = try SQLiteDatabase(path: url.path)
       coversFolder = Self.coversFolder(indexURL: url)
       try database.execute(Self.schema)
+      try addAddedColumn()
     }
 
     /// Where the command-line tools keep a library's index:
@@ -73,7 +74,9 @@ extension Longbox {
     public func save(_ details: IssueDetails) throws {
       let names = Self.columns.joined(separator: ", ")
       let placeholders = Self.columns.map { _ in "?" }.joined(separator: ", ")
-      let updates = Self.columns.dropFirst(2).map { "\($0) = excluded.\($0)" }.joined(separator: ", ")
+      // `added` keeps when the file was first seen.
+      let updates = Self.columns.dropFirst(2).filter { $0 != "added" }.map { "\($0) = excluded.\($0)" }
+        .joined(separator: ", ")
       try database.execute(
         "INSERT INTO issues (\(names)) VALUES (\(placeholders)) ON CONFLICT (root, path) DO UPDATE SET \(updates)",
         Self.values(of: details))
@@ -129,6 +132,14 @@ extension Longbox {
 
     // MARK: - Private
 
+    /// Adds `added` to an index made before it, filled with each file's modification time.
+    private func addAddedColumn() throws {
+      let columns = try database.rows("PRAGMA table_info(issues)").compactMap { $0["name"] as? String }
+      guard !columns.contains("added") else { return }
+      try database.execute("ALTER TABLE issues ADD COLUMN added REAL")
+      try database.execute("UPDATE issues SET added = mtime")
+    }
+
     private static func values(of details: IssueDetails) -> [SQLiteDatabase.Value] {
       [
         details.root, details.path, details.size, details.modified, details.fingerprint, details.format,
@@ -138,7 +149,7 @@ extension Longbox {
         details.letterer, details.coverArtist, details.editor, details.summary, details.genre, details.tags,
         details.characters, details.teams, details.storyArc, details.web, details.pageCount, details.manga,
         details.ageRating, details.identifiers.metron, details.identifiers.comicVine,
-        details.identifiers.grandComicsDatabase,
+        details.identifiers.grandComicsDatabase, details.added ?? Date().timeIntervalSince1970,
       ]
     }
 
@@ -183,6 +194,7 @@ extension Longbox {
         comicVine: row["comic_vine"] as? String,
         grandComicsDatabase: row["gcd"] as? String
       )
+      details.added = row["added"] as? Double ?? (row["added"] as? Int64).map(Double.init)
       return details
     }
 
@@ -205,7 +217,7 @@ extension Longbox {
           publisher TEXT, imprint TEXT, writer TEXT, penciller TEXT, inker TEXT, colorist TEXT, letterer TEXT,
           cover_artist TEXT, editor TEXT, summary TEXT, genre TEXT, tags TEXT, characters TEXT, teams TEXT,
           story_arc TEXT, web TEXT, page_count INTEGER, manga TEXT, age_rating TEXT,
-          metron TEXT, comic_vine TEXT, gcd TEXT,
+          metron TEXT, comic_vine TEXT, gcd TEXT, added REAL,
           UNIQUE (root, path)
         );
         CREATE VIRTUAL TABLE IF NOT EXISTS issues_fts USING fts5(

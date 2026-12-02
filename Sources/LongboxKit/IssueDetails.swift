@@ -65,6 +65,8 @@ extension Longbox {
     public var ageRating: String?
     /// The issue's ids in the online comic databases.
     public var identifiers: MetadataIdentifiers
+    /// When the index first saw the file, in seconds since 1970, or nil for details not read from it.
+    public var added: Double?
 
     public init(
       root: String, path: String, size: Int, modified: Double, fingerprint: String, format: String,

@@ -85,10 +85,14 @@ import Testing
 
   @Test func listsRecentlyAddedIssuesNewestFirst() async throws {
     let served = try ServedLibrary()
-    let newest = served.folder.appending(path: "laptop/Inbox/broken.cbz")
-    try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(60)], ofItemAtPath: newest.path)
+    try await Task.sleep(for: .milliseconds(1100))
+    let inbox = served.folder.appending(path: "laptop/Inbox")
+    try FileManager.default.copyItem(at: inbox.appending(path: "broken.cbz"), to: inbox.appending(path: "Newest.cbz"))
+    // Recently Added goes by when a file was first seen, not when it was modified.
+    try FileManager.default.setAttributes(
+      [.modificationDate: Date(timeIntervalSince1970: 0)], ofItemAtPath: inbox.appending(path: "Newest.cbz").path)
     try served.library.scan(into: served.index)
-    #expect(try await served.atom("/opds/recent").publications.first?.title == "broken")
+    #expect(try await served.atom("/opds/recent").publications.first?.title == "Newest")
   }
 
   // MARK: - Search

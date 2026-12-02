@@ -107,7 +107,7 @@ struct OPDSCatalog {
   }
 
   func recent(page: Int) throws -> OPDS.Feed {
-    let issues = try index.issues().sorted { ($0.modified, $1.path) > ($1.modified, $0.path) }
+    let issues = try index.issues().sorted { ($0.added ?? 0, $1.path) > ($1.added ?? 0, $0.path) }
     return try acquisitionFeed(title: "Recently Added", path: "/recent", issues: issues, page: page)
   }
 

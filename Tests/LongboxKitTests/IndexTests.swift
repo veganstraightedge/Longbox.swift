@@ -21,7 +21,9 @@ import Testing
 
     var stored = try #require(try index.issue(root: "main", path: sagaPath))
     #expect(stored.id != nil)
+    #expect(stored.added != nil)
     stored.id = nil
+    stored.added = nil
     #expect(stored == saga)
   }
 

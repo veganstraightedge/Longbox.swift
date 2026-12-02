@@ -79,8 +79,9 @@ extension Longbox.Library {
     let written = try Longbox.ComicInfoWriter.write(change.changes, to: file, originals: originals)
     let root = try contentRoot(id: issue.root)
     let path = location(of: written)?.path ?? issue.path
+    var edited = try Longbox.IssueDetails.read(written, root: root.id, path: path, cleaner: configuration.filenameCleaner)
+    edited.added = issue.added
     try index.remove(root: issue.root, path: issue.path)
-    try index.save(
-      Longbox.IssueDetails.read(written, root: root.id, path: path, cleaner: configuration.filenameCleaner))
+    try index.save(edited)
   }
 }

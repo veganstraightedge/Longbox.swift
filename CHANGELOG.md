@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
 ### Added
 
 - **`longbox serve [--bind ADDRESS] [--port PORT] [--user USER --password PASSWORD]`**: scans, then serves the library over OPDS until stopped.

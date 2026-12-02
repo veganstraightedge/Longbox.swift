@@ -86,7 +86,11 @@ extension Longbox {
     /// number and year then come from the file name, the series from its series folder, and the
     /// publisher from its publisher folder or a `[Publisher]` in the file name. A comic that can't be
     /// opened is read from its names alone.
-    public static func read(_ file: URL, root: String, path: String) throws -> IssueDetails {
+    ///
+    /// - Parameter cleaner: The library's file name rules, used to read a name that isn't clean yet.
+    public static func read(
+      _ file: URL, root: String, path: String, cleaner: ComicInfo.FilenameCleaner = ComicInfo.FilenameCleaner()
+    ) throws -> IssueDetails {
       let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
       let size = (attributes[.size] as? NSNumber)?.intValue ?? 0
       let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
@@ -98,7 +102,7 @@ extension Longbox {
         format: file.pathExtension.lowercased(), metadataSource: info == nil ? .filename : .comicInfo
       )
       if let info { details.fill(from: info) }
-      details.fillBlanks(fromPath: path)
+      details.fillBlanks(fromPath: path, cleaner: cleaner)
       if details.pageCount == nil, let pages = try? comic?.pages() { details.pageCount = pages.count }
       return details
     }
@@ -149,10 +153,21 @@ extension Longbox {
       identifiers = MetadataIdentifiers(webLinks: info.webLinks)
     }
 
-    private mutating func fillBlanks(fromPath path: String) {
+    /// What a file name, without its extension, says about the comic, read with comicinfo's
+    /// `FilenameCleaner` after cleaning it, and the `@Tags` in it, without the `@`.
+    static func parseFilename(
+      _ name: String, cleaner: ComicInfo.FilenameCleaner
+    ) -> (issue: ComicInfo.Issue, tags: [String]) {
+      let cleaned = cleaner.clean(name)
+      let tags = cleaned.matches(of: /@(\w+)/).map { String($0.output.1) }
+      let withoutTags = cleaned.replacing(/@\w+/, with: "")
+      return (cleaner.parse(withoutTags), tags)
+    }
+
+    private mutating func fillBlanks(fromPath path: String, cleaner: ComicInfo.FilenameCleaner) {
       let folders = path.split(separator: "/").dropLast().map(String.init)
       let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
-      let parsed = FilenameParser.parse(name)
+      let (parsed, tags) = Self.parseFilename(name, cleaner: cleaner)
 
       let inPublishers = folders.first == Library.publishersFolderName
       let publisherFolder = inPublishers && folders.count >= 2 ? folders[1] : nil
@@ -163,7 +178,7 @@ extension Longbox {
       number = number ?? parsed.number
       year = year ?? parsed.year
       publisher = publisher ?? publisherFolder ?? parsed.publisher
-      if !parsed.tags.isEmpty { tags = parsed.tags.joined(separator: ", ") }
+      if !tags.isEmpty { self.tags = tags.joined(separator: ", ") }
     }
   }
 }

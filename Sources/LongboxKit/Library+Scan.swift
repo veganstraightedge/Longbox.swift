@@ -15,6 +15,7 @@ extension Longbox.Library {
   @discardableResult
   public func scan(into index: Longbox.Index) throws -> Longbox.ScanReport {
     var report = Longbox.ScanReport()
+    let cleaner = configuration.filenameCleaner
     try refreshMarkersAndBackups()
 
     for root in configuration.contentRoots {
@@ -33,7 +34,7 @@ extension Longbox.Library {
           continue
         }
 
-        try index.save(Longbox.IssueDetails.read(file, root: root.id, path: path))
+        try index.save(Longbox.IssueDetails.read(file, root: root.id, path: path, cleaner: cleaner))
         if existing == nil { report.added += 1 } else { report.updated += 1 }
       }
 

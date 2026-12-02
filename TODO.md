@@ -2,7 +2,6 @@
 
 ## TODO
 
-- Use ComicInfo.swift's `FilenameCleaner` and `{series:sort}` / `{volume:N}` template tokens once ComicInfo.swift 1.13.0 is released, in place of `FilenameParser`.
 - Organizer: dry run, publisher aliases, skip existing destinations, pending moves for unreachable roots.
 - Import, clean, pending (queue, apply, conflicts), doctor, sync.
 - CLI commands `organize`, `import`, `clean`, `doctor`, `pending`, `sync`.
@@ -19,7 +18,8 @@
 - Bare search text is an FTS5 phrase with a prefix match on its last word (`"fall in lo"*`), so `sag` finds Saga. Text fields use `LIKE` (case-insensitive for ASCII only, as SQLite's `LIKE` is), with `%` and `_` escaped.
 - A query word is a field term when the text before its first colon is ASCII letters; an unknown field is an error (per the format's clarifications), and a colon after anything else (`12:30`) is text. `read:` takes only yes/no and `missing:` only metadata.
 - Search results with no publisher (or series, volume, number) sort first, as an empty string.
-- Issue details fall back per field: ComicInfo.xml, then the file name, then the folders. The series from a file or folder name keeps its sorted form (`Sandman, The`); it's not turned back into `The Sandman`.
+- Issue details fall back per field: ComicInfo.xml, then the file name, then the folders. The file name is read as `cleaner.parse(cleaner.clean(name))` with the library's rules, so raw Inbox names parse too, and its series comes back in natural form (`The Sandman`). The series from a series folder is taken literally, as the spec says (`Sandman, The`), not naturalized.
+- `@Tags` are taken out of the cleaned name before `parse`, since `parse` would leave them in the series.
 - `tags` in the index holds the file name's `@Tags` (ComicInfo.Issue has no Tags element), comma-separated.
 - `page_count` falls back to counting the archive's pages when ComicInfo.xml has no PageCount.
 - Progress files are named by the slug of the issue's series alone (not its volume); issues with no series go in `untitled.yml`.

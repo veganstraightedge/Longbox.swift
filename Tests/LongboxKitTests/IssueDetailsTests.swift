@@ -1,3 +1,4 @@
+import ComicInfo
 import Foundation
 import Testing
 
@@ -5,7 +6,18 @@ import Testing
 
 @Suite struct IssueDetailsTests {
   private func details(_ path: String) throws -> Longbox.IssueDetails {
-    try Longbox.IssueDetails.read(Fixtures.url("library/\(path)"), root: "main", path: path)
+    let library = try Longbox.Library(at: Fixtures.url("library"))
+    return try Longbox.IssueDetails.read(
+      Fixtures.url("library/\(path)"), root: "main", path: path, cleaner: library.configuration.filenameCleaner)
+  }
+
+  @Test func readsTagsAndDetailsFromAName() {
+    let cleaner = ComicInfo.FilenameCleaner(publishers: ["Image"])
+    let (issue, tags) = Longbox.IssueDetails.parseFilename("Saga_001 (Image) (ADULT) @Favorite", cleaner: cleaner)
+    #expect(issue.series == "Saga")
+    #expect(issue.number == "1")
+    #expect(issue.publisher == "Image")
+    #expect(tags == ["Adult", "Favorite"])
   }
 
   @Test func readsComicInfo() throws {
@@ -36,7 +48,7 @@ import Testing
   @Test func fallsBackToTheFileAndFolderNames() throws {
     let sandman = try details("Publishers/DC Comics/Sandman, The v02 (1989)/Sandman, The v02 001 (1989).cbz")
     #expect(sandman.metadataSource == .filename)
-    #expect(sandman.series == "Sandman, The")
+    #expect(sandman.series == "The Sandman")
     #expect(sandman.volume == 2)
     #expect(sandman.number == "1")
     #expect(sandman.year == 1989)
@@ -49,7 +61,8 @@ import Testing
     #expect(saga.metadataSource == .filename)
     #expect(saga.series == "Saga")
     #expect(saga.number == "2")
-    #expect(saga.publisher == nil)
+    #expect(saga.publisher == "Image")
+    #expect(saga.year == 2012)
   }
 
   @Test func readsAnUnreadableFileByItsName() throws {

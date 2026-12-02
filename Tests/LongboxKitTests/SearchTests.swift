@@ -12,7 +12,7 @@ import Testing
 
   @Test func matchesTextFieldsAsCaseInsensitiveSubstrings() throws {
     let library = try ScannedLibrary()
-    #expect(try library.paths("publisher:image") == [sagaOneCopy, sagaOne, sagaThree])
+    #expect(try library.paths("publisher:image") == [sagaTwo, sagaOneCopy, sagaOne, sagaThree])
     #expect(try library.paths(#"writer:"brian k""#) == [sagaOneCopy, sagaOne, sagaThree])
     #expect(try library.paths("path:sandman") == [sandman])
   }
@@ -46,7 +46,7 @@ import Testing
 
   @Test func findsIssuesWithoutMetadata() throws {
     let library = try ScannedLibrary()
-    #expect(try library.paths("missing:metadata") == ["Inbox/broken.cbz", sagaTwo, sandman])
+    #expect(try library.paths("missing:metadata") == ["Inbox/broken.cbz", sandman, sagaTwo])
   }
 
   @Test func findsReadAndUnreadIssues() throws {

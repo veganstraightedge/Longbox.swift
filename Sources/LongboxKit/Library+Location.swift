@@ -30,7 +30,8 @@ extension Longbox.Library {
   public func issue(atFile file: URL, index: Longbox.Index) throws -> Longbox.IssueDetails {
     guard let location = location(of: file) else { throw LongboxError.notInLibrary(file.path) }
     if let issue = try index.issue(root: location.root.id, path: location.path) { return issue }
-    return try Longbox.IssueDetails.read(file, root: location.root.id, path: location.path)
+    return try Longbox.IssueDetails.read(
+      file, root: location.root.id, path: location.path, cleaner: configuration.filenameCleaner)
   }
 
   /// The file of `issue`, in its content root.

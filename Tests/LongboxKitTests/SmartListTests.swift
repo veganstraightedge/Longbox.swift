@@ -22,7 +22,7 @@ import Testing
   @Test func findsItsIssues() throws {
     let scanned = try ScannedLibrary()
     let list = try scanned.library.createSmartList(named: "DC", query: "publisher:DC")
-    #expect(try scanned.library.issues(in: list, index: scanned.index).map(\.series) == ["Sandman, The"])
+    #expect(try scanned.library.issues(in: list, index: scanned.index).map(\.series) == ["The Sandman"])
   }
 
   @Test func deletesASmartList() throws {

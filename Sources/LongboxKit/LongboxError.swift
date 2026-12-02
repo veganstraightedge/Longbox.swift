@@ -25,6 +25,8 @@ public enum LongboxError: Error, Equatable, LocalizedError {
   case notInLibrary(String)
   /// A search query that can't be read.
   case invalidQuery(String)
+  /// A publisher alias that already names another publisher.
+  case aliasInUse(String, canonical: String)
 
   public var errorDescription: String? {
     switch self {
@@ -37,6 +39,7 @@ public enum LongboxError: Error, Equatable, LocalizedError {
     case .noSuchListItem(let index): "No item \(index) in the list"
     case .notInLibrary(let path): "Not in the library: \(path)"
     case .invalidQuery(let problem): "Invalid search: \(problem)"
+    case .aliasInUse(let alias, let canonical): "\(alias) is already an alias of \(canonical)"
     }
   }
 }

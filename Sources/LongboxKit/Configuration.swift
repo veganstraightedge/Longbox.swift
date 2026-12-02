@@ -160,6 +160,18 @@ extension Longbox {
       set { setString(newValue, for: "sync_destination") }
     }
 
+    /// The value of any other `key` as lines: a list one item per line, a scalar on one line, or else
+    /// its YAML; nil when it isn't set.
+    func rawLines(forKey key: String) -> [String]? {
+      guard let node = mapping[key] else { return nil }
+      if let text = YAMLNodes.text(node) { return [text] }
+      if node.sequence != nil, node.sequence?.allSatisfy({ $0.scalar != nil }) == true {
+        return YAMLNodes.strings(node)
+      }
+      let yaml = (try? Yams.serialize(node: node)) ?? ""
+      return yaml.split(separator: "\n").map(String.init)
+    }
+
     // MARK: - Private
 
     /// Turns the scripts' `sync_destination` into a second content root holding `Publishers/`.

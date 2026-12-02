@@ -35,6 +35,8 @@ public enum LongboxError: Error, Equatable, LocalizedError {
   case invalidValue(String, String)
   /// A file already where another would go.
   case destinationExists(String)
+  /// A sync destination inside the library itself.
+  case destinationInsideLibrary(String)
 
   public var errorDescription: String? {
     switch self {
@@ -52,6 +54,7 @@ public enum LongboxError: Error, Equatable, LocalizedError {
     case .unknownElement(let element): "ComicInfo.xml has no element \(element)"
     case .invalidValue(let element, let value): "\(element) can't be \(value)"
     case .destinationExists(let path): "Already there: \(path)"
+    case .destinationInsideLibrary(let path): "Can't sync into the library itself: \(path)"
     }
   }
 }

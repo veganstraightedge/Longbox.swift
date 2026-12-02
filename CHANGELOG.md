@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 ### Added
 
 - **`longbox` commands**: `smart-lists [new NAME QUERY… | show NAME | delete NAME]`, `favorites [add|remove FILE…]`, and `edit FILE… --set Element=Value`, which shows the edits in the index at once, writes them into files whose content root is reachable, and queues the rest.

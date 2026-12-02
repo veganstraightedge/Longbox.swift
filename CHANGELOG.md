@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Longbox.PendingChange`**: edits and moves queued in `_longbox/pending/<uuid>.yml`. `Library.queueEdit(of:changes:index:)` merges into an edit already queued for the issue, and shows the changes in the index straight away; `queueMove(of:to:)` replaces the destination of a move already queued.
+- **`IssueDetails.applying(_:)`**: details with `ComicInfo.xml` element changes made.
+
 ### Changed
 
 - **Needs ComicInfo.swift 1.13.0**, for its `FilenameCleaner` and the `{series:sort}` and `{volume:N}` template tokens.

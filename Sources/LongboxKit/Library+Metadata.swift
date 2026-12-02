@@ -29,7 +29,7 @@ extension Longbox.Library {
   ///
   /// - Returns: The changes queued, by element name.
   @discardableResult
-  public func applyMetadata(
+  nonisolated(nonsending) public func applyMetadata(
     matchID: String, to issue: Longbox.IssueDetails, lookup: Longbox.MetadataLookup, index: Longbox.Index
   ) async throws -> [String: String] {
     let found = try await lookup.issue(matchID: matchID, for: Longbox.MetadataLookup.query(for: issue))

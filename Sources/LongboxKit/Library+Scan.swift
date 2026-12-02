@@ -34,8 +34,11 @@ extension Longbox.Library {
   ///
   /// When the task is cancelled, it stops after the batch at hand, keeping what it has indexed, and
   /// throws `CancellationError`; rows of files gone are only removed by a scan that finishes.
+  ///
+  /// It runs on the caller's actor (it's `nonisolated(nonsending)`), so an actor that owns the
+  /// library and its index can call it without sending them anywhere.
   @discardableResult
-  public func scan(
+  nonisolated(nonsending) public func scan(
     into index: Longbox.Index, covers: Bool = true, batchSize: Int = scanBatchSize,
     progress: @Sendable (Longbox.ScanProgress) -> Void
   ) async throws -> Longbox.ScanReport {

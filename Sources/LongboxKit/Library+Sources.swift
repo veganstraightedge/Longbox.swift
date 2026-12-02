@@ -59,7 +59,7 @@ extension Longbox.Library {
   }
 
   /// A page of a source's groups, then items: its top level, or a group's by its id, from `cursor`.
-  public func browse(
+  nonisolated(nonsending) public func browse(
     sourceNamed name: String, groupID: String? = nil, cursor: String? = nil,
     credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared
   ) async throws -> ComicBookSource.Listing {
@@ -68,7 +68,7 @@ extension Longbox.Library {
   }
 
   /// What every registered source finds for `query`: the first page of each, in registration order.
-  public func search(
+  nonisolated(nonsending) public func search(
     sources query: String, credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared
   ) async throws -> [Longbox.FoundSourceItem] {
     try await sources(credentials: credentials, session: session).search(query)
@@ -77,7 +77,7 @@ extension Longbox.Library {
   /// Downloads the items with `itemIDs` from the source named `sourceName` into a temporary folder,
   /// reporting each one's `progress`, then imports them into `Inbox/`, as
   /// ``importFiles(_:move:index:)`` does.
-  public func download(
+  nonisolated(nonsending) public func download(
     itemIDs: [String], from sourceName: String, index: Longbox.Index,
     credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared,
     progress: @escaping @Sendable (Longbox.ItemDownloadProgress) -> Void = { _ in }

@@ -34,7 +34,7 @@ import Testing
   @Test func skipsOpeningArchivesInUnreachableRoots() throws {
     var scanned = try ScannedLibrary()
     scanned.library.configuration.contentRoots = [
-      Longbox.ContentRoot(id: "main", path: "/Volumes/Not Plugged In/Longbox")
+      Longbox.ContentRoot(id: "main", path: "/Volumes/LongboxSpecNeverMounted/Longbox")
     ]
     let report = try scanned.library.doctor(index: scanned.index, deep: true)
     #expect(report.unreadable.isEmpty)

@@ -10,6 +10,6 @@ content_roots:
 - id: main
   path: "."
 - id: archive
-  path: "/Volumes/Longbox Drive That Is Not Plugged In/Longbox"
+  path: "/Volumes/LongboxSpecNeverMounted/Longbox"
 inbox_root: main
 publishers_root: archive

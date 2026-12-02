@@ -57,7 +57,8 @@ import Testing
     #expect(configuration.lines(forKey: "publishers") == ["2000 AD", "DC Comics"])
     #expect(configuration.lines(forKey: "publisher_aliases") == ["DC Comics:", "  - DC"])
     #expect(configuration.lines(forKey: "version") == ["1"])
-    #expect(configuration.lines(forKey: "content_roots") == ["main: .", "archive: /Volumes/O1/Longbox"])
+    #expect(
+      configuration.lines(forKey: "content_roots") == ["main: .", "archive: /Volumes/LongboxSpecNeverMounted/Longbox"])
     #expect(configuration.lines(forKey: "nope") == nil)
   }
 }

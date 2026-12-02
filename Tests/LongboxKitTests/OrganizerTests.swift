@@ -46,7 +46,7 @@ import Testing
     var scanned = try ScannedLibrary()
     scanned.library.configuration.contentRoots = [
       Longbox.ContentRoot(id: "main", path: "."),
-      Longbox.ContentRoot(id: "archive", path: "/Volumes/Not Plugged In/Longbox"),
+      Longbox.ContentRoot(id: "archive", path: "/Volumes/LongboxSpecNeverMounted/Longbox"),
     ]
     scanned.library.configuration.publishersRoot = "archive"
     let moves = try scanned.library.organize(index: scanned.index, dryRun: false)

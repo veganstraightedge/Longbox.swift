@@ -75,7 +75,7 @@ import Testing
     var library = try Longbox.Library(at: Fixtures.copy("library"))
     library.configuration.contentRoots = [
       Longbox.ContentRoot(id: "main", path: "."),
-      Longbox.ContentRoot(id: "archive", path: "/Volumes/Not Plugged In/Longbox"),
+      Longbox.ContentRoot(id: "archive", path: "/Volumes/LongboxSpecNeverMounted/Longbox"),
     ]
     let index = try Longbox.Index(at: Fixtures.temporaryFolder().appending(path: "index.sqlite3"))
     var offline = try Longbox.IssueDetails.read(

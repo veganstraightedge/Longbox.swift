@@ -91,7 +91,7 @@ import Testing
     #expect(library.isReachable(main))
 
     let archive = try library.contentRoot(id: "archive")
-    #expect(library.url(of: archive).path == "/Volumes/Longbox Drive That Is Not Plugged In/Longbox")
+    #expect(library.url(of: archive).path == "/Volumes/LongboxSpecNeverMounted/Longbox")
     #expect(!library.isReachable(archive))
 
     #expect(throws: LongboxError.unknownContentRoot("attic")) { try library.contentRoot(id: "attic") }

@@ -62,7 +62,7 @@ import Testing
 
   @Test func skipsAnUnreachableRoot() throws {
     var (library, destination) = try splitLibrary()
-    library.configuration.contentRoots[1].path = "/Volumes/Not Plugged In/Longbox"
+    library.configuration.contentRoots[1].path = "/Volumes/LongboxSpecNeverMounted/Longbox"
     let report = try library.sync(to: destination)
     #expect(report.unreachableRoots == ["archive"])
   }

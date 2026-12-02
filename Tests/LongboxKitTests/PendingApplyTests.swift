@@ -43,7 +43,7 @@ import Testing
   @Test func waitsForAnUnreachableRoot() throws {
     var scanned = try ScannedLibrary()
     scanned.library.configuration.contentRoots.append(
-      Longbox.ContentRoot(id: "archive", path: "/Volumes/Not Plugged In/Longbox"))
+      Longbox.ContentRoot(id: "archive", path: "/Volumes/LongboxSpecNeverMounted/Longbox"))
     try scanned.library.queueMove(
       of: scanned.issue(sandman), to: Longbox.IssueReference(root: "archive", path: "Publishers/Sandman.cbz"))
     let report = try apply(scanned)

@@ -48,7 +48,7 @@ import Testing
     #expect(
       configuration.contentRoots == [
         Longbox.ContentRoot(id: "main", path: "."),
-        Longbox.ContentRoot(id: "archive", path: "/Volumes/Longbox Drive That Is Not Plugged In/Longbox"),
+        Longbox.ContentRoot(id: "archive", path: "/Volumes/LongboxSpecNeverMounted/Longbox"),
       ])
     #expect(configuration.inboxRoot == "main")
     #expect(configuration.publishersRoot == "archive")
@@ -67,13 +67,15 @@ import Testing
     #expect(
       configuration.contentRoots == [
         Longbox.ContentRoot(id: "main", path: "."),
-        Longbox.ContentRoot(id: "archive", path: "/Volumes/O1/Longbox"),
+        Longbox.ContentRoot(id: "archive", path: "/Volumes/LongboxSpecNeverMounted/Longbox"),
       ])
     #expect(configuration.inboxRoot == "main")
     #expect(configuration.publishersRoot == "archive")
     // sync.rb still reads it, so it's never removed.
-    #expect(configuration.syncDestination == "/Volumes/O1/Longbox")
-    #expect(try Longbox.Configuration(yaml: configuration.yaml()).syncDestination == "/Volumes/O1/Longbox")
+    #expect(configuration.syncDestination == "/Volumes/LongboxSpecNeverMounted/Longbox")
+    #expect(
+      try Longbox.Configuration(yaml: configuration.yaml()).syncDestination
+        == "/Volumes/LongboxSpecNeverMounted/Longbox")
   }
 
   @Test func keepsUnknownKeys() throws {
@@ -91,7 +93,8 @@ import Testing
     configuration.tags = ["(digital)"]
     configuration.exceptions = ["(Maybe)"]
     configuration.contentRoots = [
-      Longbox.ContentRoot(id: "main", path: "."), Longbox.ContentRoot(id: "archive", path: "/Volumes/O1"),
+      Longbox.ContentRoot(id: "main", path: "."),
+      Longbox.ContentRoot(id: "archive", path: "/Volumes/LongboxSpecNeverMounted/Archive"),
     ]
     configuration.publishersRoot = "archive"
     configuration.lastSynced = Longbox.Timestamp.date(from: "2026-12-02T09:00:00Z")

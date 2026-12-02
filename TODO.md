@@ -2,10 +2,11 @@
 
 ## TODO
 
-- Organizer: dry run, publisher aliases, skip existing destinations, pending moves for unreachable roots.
-- Import, clean, pending (queue, apply, conflicts), doctor, sync.
-- CLI commands `organize`, `import`, `clean`, `doctor`, `pending`, `sync`.
 - Cover thumbnails (`covers/<fingerprint>.jpg` beside the index).
+- A CLI way to queue metadata edits (`longbox pending` only lists and applies them; edits are queued through `Library.queueEdit`).
+- Smart lists and favorites in the CLI (the library has them; the spec's CLI doesn't list commands for them).
+- After `organize` moves files out of folders, remove the folders left empty.
+- Refresh the paths in Lists, favorites and progress after organizing (they still resolve by fingerprint, but keep the old path).
 
 ## Decisions to review
 
@@ -26,3 +27,12 @@
 - Two issue references "match" (for progress and favorites) when they share a metadata id, a fingerprint and size, or a root and path.
 - `longbox config` adds and removes values as `config.rb` did: squished, without repeats, sorted by code point.
 - `longbox search`, `issues`, `lists show` print full file paths, one per line, like `grep.rb`.
+- Organizer: the series folder's year is the earliest year of indexed issues with the same series and volume (any publisher). The file keeps its extension as it is. An issue with a series but no publisher goes to `Inbox/<Series folder>/` (so `broken.cbz` becomes `Inbox/broken/broken.cbz`). Destinations already in the index or already planned in the same run count as taken. A publisher's `/` and `:` become `-` in its folder name.
+- When organizing would move a file into an unreachable root, the pending move's destination is the content root id and path; the file's own root being offline skips it (reported).
+- Pending changes are applied oldest first; ties broken by id. A change whose issue can't be resolved is a conflict (`missing`), not dropped. An edit's fingerprint is compared with the file on disk; a move's destination that exists on disk is a conflict.
+- Applying an edit writes ComicInfo.xml through ComicInfo.swift (`Issue.save`), so ComicInfo elements ComicInfo.swift doesn't model (such as `Tags`) are lost from that file. Element changes are mapped to ComicInfo.swift's coding keys through a JSON round trip; unknown elements are an error.
+- Converting on write puts the original in the Trash by default; `OriginalsDisposal.folder` (used by tests) moves it to a folder instead, and the Trash falls back to `_longbox/originals/` where it fails.
+- `longbox import` converts `.cbr`, `.cba`, `.pdf` and `.epub` to `.cbz` (via ComicBook extract and archive); with `--move`, the original is deleted after a conversion. It then organizes when `organize` is on. `longbox pending apply` organizes after applying anything.
+- `clean` renames only within `Inbox/` of the inbox root, at any depth; names that would clash are all left alone and reported (`issues.rb` renamed regardless).
+- `doctor` "unreadable" means ComicBook can't list the archive's pages; it opens every archive in reachable roots.
+- Sync: a file is copied when missing at the destination, or when size or modification time (to the millisecond) differ; its modification time is copied too. The destination's `_longbox.yml` is the source's with `content_roots` rewritten (`.` for the metadata root, the root id for the others). `last_synced` is stamped before copying, so the copy carries it. The metadata root is copied whole (except hidden files); other roots skip their `_longbox-content.yml` and `_longbox-backup/`. A destination inside the library is refused.

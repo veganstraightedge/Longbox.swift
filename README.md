@@ -34,6 +34,8 @@ try library.save(&list)
 - The **index** is SQLite with FTS5. A scan reads only changed files and keeps the rows of content roots that aren't reachable, so a library can be searched with its drive unplugged.
 - **Issue details** come from each comic's `ComicInfo.xml`, or else its file and folder names.
 - **Lists**, **smart lists**, **favorites** and **reading progress** are YAML files in `_longbox/`. They point at issues by metadata id, fingerprint, and path, so they survive renames and moves.
+- **Organizing** moves issues into `Publishers/<Publisher>/<Series>/` with names from `filename_template`. Moves into a content root that's offline, and metadata edits made while it is, wait in `_longbox/pending/` until it's back.
+- **Cleaning**, **importing**, **doctor** and **sync** port the scripts' `issues.rb`, `repackage.rb`, `library.rb` and `sync.rb` to library code, with no shelling out, so they work on iOS too.
 
 ## Command-line tool
 
@@ -43,6 +45,12 @@ longbox scan
 longbox search QUERY…
 longbox publishers | series | issues [QUERY…]
 longbox lists [new NAME | show NAME | add NAME FILE… | remove NAME INDEX | move NAME FROM TO | delete NAME]
+longbox organize [--dry-run]
+longbox import FILE… [--move]
+longbox clean [--dry-run]
+longbox doctor
+longbox pending [apply]
+longbox sync DESTINATION
 longbox config [KEY [add|remove VALUE…]]
 longbox version
 ```

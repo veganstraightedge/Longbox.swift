@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`Longbox.Sources`**, the library's comic book sources and their logins as a `Sendable` value an actor can hold (`Library.sources(credentials:session:)`): `source(named:)`, `browse(sourceNamed:groupID:cursor:)`, `search(_:)`, `download(itemIDs:from:to:progress:)`, and `cover(of:from:)`, which fetches an item's cover through its source, signing in to a catalog's own server, or makes it from a folder source's file.
+- **Download progress**: `Library.download(itemIDs:from:index:credentials:session:progress:)` reports `ItemDownloadProgress` (the item's id and its `DownloadProgress`).
+
 - **`Index.coverURL(fingerprint:indexURL:)`** and **`Index.coversFolder(indexURL:)`**: where a cover thumbnail is, without opening the index.
 - **A scan that reports progress and can be cancelled**: `scan(into:covers:batchSize:progress:)` is async; it commits each batch of files (200 by default) in one transaction, reports `ScanProgress` (files scanned of the total, and the root) after it, yields between batches, and stops with `CancellationError` when its task is cancelled, keeping what it indexed. The plain `scan(into:covers:)` commits in batches too.
 - **Scans remove cover thumbnails** whose fingerprints no indexed issue has (`ScanReport.coversRemoved`); covers of unreachable roots' issues stay.

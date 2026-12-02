@@ -207,6 +207,9 @@ YAML
 end
 puts "Built #{LIGHTNING}"
 
+# A cover the OPDS catalog test server sends as an item's thumbnail.
+File.binwrite(File.join(ROOT, 'Tests/LongboxKitTests/Fixtures/opds-catalog/thumbnail.png'), ONE_PIXEL_PNG)
+
 # The server tests get their own copy of the library and comics.
 SERVER = File.join(ROOT, 'Tests/LongboxServerTests/Fixtures')
 FileUtils.rm_rf(SERVER)

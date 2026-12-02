@@ -35,6 +35,8 @@ final class CatalogURLProtocol: URLProtocol, @unchecked Sendable {
         file: "lanraragi-page-2.xml", type: "application/atom+xml;profile=opds-catalog;kind=acquisition", url: url)
     case "/api/archives/\(Self.archive)/download":
       answer(file: "simple.cbz", type: "application/x-cbz", url: url)
+    case "/api/archives/\(Self.archive)/thumbnail":
+      answer(file: "thumbnail.png", type: "image/png", url: url)
     default:
       answer(status: 404)
     }

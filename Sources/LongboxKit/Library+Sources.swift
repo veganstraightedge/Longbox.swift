@@ -4,7 +4,6 @@
 //
 
 import ComicBookSource
-import ComicBookSourceOPDS
 import Foundation
 import Yams
 
@@ -14,6 +13,14 @@ extension Longbox.Library {
     guard let yaml = try sourcesFile.text(slug: "sources") else { return [] }
     return try YAMLNodes.mapping(fromYAML: yaml)["sources"]?.sequence?.compactMap(Longbox.SourceRegistration.init(node:))
       ?? []
+  }
+
+  /// The registered sources, with the logins in `credentials`, as a `Sendable` value.
+  public func sources(
+    credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared
+  ) throws -> Longbox.Sources {
+    Longbox.Sources(
+      registrations: try sourceRegistrations(), metadataRoot: metadataRoot, credentials: credentials, session: session)
   }
 
   /// Registers a comic book source.
@@ -44,31 +51,11 @@ extension Longbox.Library {
     try writeSources(registrations.filter { $0.name.lowercased() != name.lowercased() })
   }
 
-  /// The registered source named `name`, in any case.
-  ///
-  /// An OPDS source signs in with its login in `credentials`, matched by its exact name, or else
-  /// asks anonymously.
-  ///
-  /// - Throws: ``LongboxError/noSuchSource(_:)`` when there's none.
+  /// The registered source named `name`, in any case, as ``Longbox/Sources/source(named:)`` gives it.
   public func source(
     named name: String, credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared
   ) throws -> any ComicBookSource.Source {
-    guard let registration = try sourceRegistrations().first(where: { $0.name.lowercased() == name.lowercased() })
-    else { throw LongboxError.noSuchSource(name) }
-    switch registration.kind {
-    case .folder:
-      let path = (registration.location as NSString).expandingTildeInPath
-      let root = path.hasPrefix("/") ? URL(filePath: path) : metadataRoot.appending(path: path)
-      return ComicBookSource.FolderSource(root: root, name: registration.name)
-    case .opds:
-      guard let url = URL(string: registration.location) else {
-        throw LongboxError.invalidSourceURL(registration.location)
-      }
-      let login = credentials.sourceLogins[registration.name]
-      return OPDSSource(
-        catalogURL: url, name: registration.name, username: login?.username, password: login?.password,
-        userAgent: Longbox.userAgent, session: session)
-    }
+    try sources(credentials: credentials, session: session).source(named: name)
   }
 
   /// A page of a source's groups, then items: its top level, or a group's by its id, from `cursor`.
@@ -76,43 +63,31 @@ extension Longbox.Library {
     sourceNamed name: String, groupID: String? = nil, cursor: String? = nil,
     credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared
   ) async throws -> ComicBookSource.Listing {
-    let source = try source(named: name, credentials: credentials, session: session)
-    let group = groupID.map { ComicBookSource.Group(id: $0, title: $0) }
-    return try await source.browse(group, cursor: cursor)
+    try await sources(credentials: credentials, session: session).browse(
+      sourceNamed: name, groupID: groupID, cursor: cursor)
   }
 
   /// What every registered source finds for `query`: the first page of each, in registration order.
   public func search(
     sources query: String, credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared
   ) async throws -> [Longbox.FoundSourceItem] {
-    var found: [Longbox.FoundSourceItem] = []
-    for registration in try sourceRegistrations() {
-      let source = try source(named: registration.name, credentials: credentials, session: session)
-      let listing = try await source.search(for: query)
-      found.append(contentsOf: listing.items.map { Longbox.FoundSourceItem(source: registration.name, item: $0) })
-    }
-    return found
+    try await sources(credentials: credentials, session: session).search(query)
   }
 
   /// Downloads the items with `itemIDs` from the source named `sourceName` into a temporary folder,
-  /// then imports them into `Inbox/`, as ``importFiles(_:move:index:)`` does.
-  ///
-  /// Each item is titled with the last part of its id, without its extension, which a download is
-  /// named after when its URL doesn't end in a comic file name.
+  /// reporting each one's `progress`, then imports them into `Inbox/`, as
+  /// ``importFiles(_:move:index:)`` does.
   public func download(
     itemIDs: [String], from sourceName: String, index: Longbox.Index,
-    credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared
+    credentials: Longbox.Credentials = Longbox.Credentials(), session: URLSession = .shared,
+    progress: @escaping @Sendable (Longbox.ItemDownloadProgress) -> Void = { _ in }
   ) async throws -> [Longbox.ImportResult] {
-    let source = try source(named: sourceName, credentials: credentials, session: session)
     let folder = FileManager.default.temporaryDirectory.appending(path: "longbox-download-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }
 
-    var files: [URL] = []
-    for id in itemIDs {
-      let title = ((id as NSString).lastPathComponent as NSString).deletingPathExtension
-      files.append(try await source.download(ComicBookSource.Item(id: id, title: title), to: folder))
-    }
+    let files = try await sources(credentials: credentials, session: session).download(
+      itemIDs: itemIDs, from: sourceName, to: folder, progress: progress)
     return try importFiles(files, move: true, index: index)
   }
 

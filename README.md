@@ -49,7 +49,7 @@ try await OPDSService(server: server, bind: "0.0.0.0", port: 8080).run()
 ```
 
 - OPDS 1.2 (Atom) is under `/opds`, OPDS 2.0 (JSON) under `/opds/v2`, with publishers, series, Lists, Recently Added and search, 50 issues a page, and a Read facet.
-- Issue files, covers and pages are at `/opds/issues/<fingerprint>/file`, `/cover` and `/pages/<n>?width=`. Streaming a page records it as reading progress.
+- Issue files, covers and pages are at `/opds/issues/<fingerprint>/file/<file name>`, `/cover` and `/pages/<n>?width=`. Streaming a page records it as reading progress.
 - It listens on 127.0.0.1:8080 unless told otherwise. With a user and password (or `LONGBOX_USER` and `LONGBOX_PASSWORD`), it asks for HTTP Basic auth.
 
 ## Command-line tool

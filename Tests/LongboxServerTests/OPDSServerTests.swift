@@ -169,7 +169,15 @@ import Testing
     let publication = try await saga(in: served)
     let fingerprint = try served.issue(sagaOne).fingerprint
     #expect(publication.identifier == "urn:longbox:\(fingerprint)")
-    #expect(publication.acquisitionLinks.first?.href == "/opds/issues/\(fingerprint)/file")
+    #expect(
+      publication.acquisitionLinks.first?.href == "/opds/issues/\(fingerprint)/file/Saga%20v01%20001%20%282012%29.cbz")
+  }
+
+  @Test func servesTheFileWithoutItsNameToo() async throws {
+    let served = try ServedLibrary()
+    let response = try await served.response("/opds/issues/\(try served.issue(sagaOne).fingerprint)/file")
+    #expect(response.status == 200)
+    #expect(response.body.count == (try served.issue(sagaOne).size))
   }
 
   @Test func hasItsDetails() async throws {

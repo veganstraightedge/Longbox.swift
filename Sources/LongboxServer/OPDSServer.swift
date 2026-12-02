@@ -16,7 +16,7 @@ import OPDS
 /// /opds/lists                 /opds/lists/<slug>
 /// /opds/recent                /opds/search?q=QUERY (/opds/v2/search?query=QUERY)
 /// /opds/opensearch.xml
-/// /opds/issues/<fingerprint>/file   /cover   /pages/<n>?width=<max width>
+/// /opds/issues/<fingerprint>/file/<file name> (or /file)   /cover   /pages/<n>?width=<max width>
 /// ```
 ///
 /// Acquisition feeds take `?page=N` and `?read=yes|no`. `/` redirects to `/opds`. Streaming a page
@@ -54,7 +54,7 @@ public final class OPDSServer: @unchecked Sendable {
 
     if path.isEmpty { return OPDSResponse(status: 302, headers: [("location", OPDSCatalog.atomPrefix)]) }
     if path == "/opds/opensearch.xml" { return openSearch() }
-    if let match = path.wholeMatch(of: /\/opds\/issues\/([0-9a-fA-F]{64})\/file/) {
+    if let match = path.wholeMatch(of: /\/opds\/issues\/([0-9a-fA-F]{64})\/file(\/[^\/]+)?/) {
       return try file(String(match.1))
     }
     if let match = path.wholeMatch(of: /\/opds\/issues\/([0-9a-fA-F]{64})\/cover/) {

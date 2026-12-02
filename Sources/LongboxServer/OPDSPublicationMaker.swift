@@ -63,7 +63,8 @@ struct OPDSPublicationMaker {
   private func links(for issue: Longbox.IssueDetails, pageCount: Int?) -> [OPDS.Link] {
     var links = [
       OPDS.Link(
-        href: Self.href(issue, "/file"), rels: [OPDS.Relation.openAccess],
+        // Ends in the file name, so a client names its download after it.
+        href: Self.href(issue, "/file/\(URLText.pathEscaped(issue.filename))"), rels: [OPDS.Relation.openAccess],
         type: OPDSMediaTypes.type(forExtension: (issue.path as NSString).pathExtension), title: issue.filename)
     ]
     if let pageCount, pageCount > 0 {

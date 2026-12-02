@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - OPDS 1.2 (Atom) under `/opds` and OPDS 2.0 (JSON) under `/opds/v2`; `/` redirects to `/opds`.
   - A root navigation feed (Publishers, Series, Lists, Recently Added, Search), and acquisition feeds for each publisher, series, List, Recently Added and search, 50 issues a page (`?page=N`), with a Read facet (`?read=yes|no`).
   - OpenSearch (`/opds/opensearch.xml`) for Atom and a templated search link for JSON, in the library's query syntax.
-  - `/opds/issues/<fingerprint>/file`, `/cover` and `/pages/<n>?width=`, addressed by fingerprint so links last through rebuilding the index. Pages are streamed with the Page Streaming Extension; a GET (not a HEAD) records the page as reading progress.
+  - `/opds/issues/<fingerprint>/file/<file name>` (or just `/file`), `/cover` and `/pages/<n>?width=`, addressed by fingerprint; file links end in the file name, so clients name downloads after it, so links last through rebuilding the index. Pages are streamed with the Page Streaming Extension; a GET (not a HEAD) records the page as reading progress.
   - Issues whose files can't be reached are listed without file or streaming links, and keep their saved cover. It never writes `_longbox.yml`.
 - **`Longbox.IssueImages`**: an issue's cover (the one saved beside the index, else made from the file) and its pages, read one at a time without extracting, always as JPEG (a JPEG page that needs no scaling is sent as stored; anything else is re-encoded at quality 85), scaled down to a maximum width. `pageCount()` is nil when the file can't be reached.
 - **`Index.issue(fingerprint:)`**: the issue with a fingerprint; of several files with the same one, the first by root and path.

@@ -15,6 +15,10 @@ let package = Package(
       name: "LongboxKit",
       targets: ["LongboxKit"]
     ),
+    .library(
+      name: "LongboxServer",
+      targets: ["LongboxServer"]
+    ),
     .executable(
       name: "longbox",
       targets: ["LongboxCLI"]
@@ -30,6 +34,8 @@ let package = Package(
     .package(url: "https://github.com/veganstraightedge/ComicInfoComicVine.swift.git", from: "0.3.0"),
     .package(url: "https://github.com/veganstraightedge/ComicInfoGrandComicsDatabase.swift.git", from: "0.3.0"),
     .package(url: "https://github.com/veganstraightedge/ComicBookSource.swift.git", from: "0.1.0"),
+    .package(url: "https://github.com/veganstraightedge/OPDS.swift.git", from: "0.1.0"),
+    .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.29.0"),
     .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
   ],
   targets: [
@@ -49,10 +55,19 @@ let package = Package(
         .product(name: "Yams", package: "Yams"),
       ]
     ),
+    .target(
+      name: "LongboxServer",
+      dependencies: [
+        "LongboxKit",
+        .product(name: "Hummingbird", package: "hummingbird"),
+        .product(name: "OPDS", package: "OPDS.swift"),
+      ]
+    ),
     .executableTarget(
       name: "LongboxCLI",
       dependencies: [
         "LongboxKit",
+        "LongboxServer",
         .product(name: "ArgumentParser", package: "swift-argument-parser"),
       ]
     ),
@@ -63,6 +78,16 @@ let package = Package(
         .product(name: "ComicBook", package: "ComicBook.swift"),
         .product(name: "ComicInfo", package: "ComicInfo.swift"),
         .product(name: "Yams", package: "Yams"),
+      ],
+      resources: [.copy("Fixtures")]
+    ),
+    .testTarget(
+      name: "LongboxServerTests",
+      dependencies: [
+        "LongboxKit",
+        "LongboxServer",
+        .product(name: "HummingbirdTesting", package: "hummingbird"),
+        .product(name: "OPDS", package: "OPDS.swift"),
       ],
       resources: [.copy("Fixtures")]
     ),

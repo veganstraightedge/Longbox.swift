@@ -176,3 +176,11 @@ make_cbz(
   pages: { 'hellboy-001-01.png' => ONE_PIXEL_PNG }
 )
 puts "Built #{SOURCE}"
+
+# The server tests get their own copy of the library and comics.
+SERVER = File.join(ROOT, 'Tests/LongboxServerTests/Fixtures')
+FileUtils.rm_rf(SERVER)
+FileUtils.mkdir_p(SERVER)
+FileUtils.cp_r(LIBRARY, SERVER)
+FileUtils.cp_r(EXTRA, SERVER)
+puts "Built #{SERVER}"

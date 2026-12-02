@@ -16,4 +16,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Longbox.Fingerprint`**: the SHA-256 of a file's first and last 64 KiB (or of the whole file, when it's small), so an issue can be found again after it's renamed or moved.
 - **`Longbox.MetadataIdentifiers`**: an issue's Metron slug, Comic Vine id and Grand Comics Database id, read from its `Web` links.
 - **`Longbox.FilenameParser`**: reads the series, volume, number, year, `[Publisher]` and `@Tags` from a file name, by `issues.rb`'s rules.
+- **`Longbox.IssueDetails`**: what the library knows about one comic file: its root, path, size, modification time, fingerprint and format, and its details from its `ComicInfo.xml` (read with ComicBook.swift), or else from its file name, series folder and publisher folder.
+- **`Longbox.IssueReference`**: the clues that point at one issue (root, path, size, fingerprint, metadata ids).
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

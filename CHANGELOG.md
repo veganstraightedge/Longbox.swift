@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Moves tidy up after themselves**: organizing, cleaning and pending moves remove the folders they leave empty (keeping `Inbox/` and `Publishers/`), and point the Lists, favorites and progress that stored the old root and path at the new ones (`Library.updateStoredPaths(from:to:)`).
+
 ### Changed
 
 - **Edits keep what ComicInfo.xml already has**: `ComicInfoWriter` now edits the XML in place with AEXML, so elements Longbox doesn't model (such as `Tags`) survive; a changed element keeps its place, a new one goes at the end, an emptied one is removed. Any element name can be written. `ComicInfoWriter.applying(_:toXML:)` replaces `applying(_:to:)`.

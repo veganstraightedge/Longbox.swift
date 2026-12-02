@@ -25,6 +25,20 @@ extension Longbox {
       terms = try Self.words(in: text).map(Self.term(from:))
     }
 
+    /// Reads a query given as command-line arguments, where the shell has already removed the quotes:
+    /// each argument is one term, even when it has spaces in it.
+    public init(arguments: [String]) throws {
+      try self.init(arguments.map(Self.quotedIfSpaced).joined(separator: " "))
+    }
+
+    private static func quotedIfSpaced(_ argument: String) -> String {
+      guard argument.contains(where: \.isWhitespace), !argument.contains("\"") else { return argument }
+      if let colon = argument.firstIndex(of: ":"), SearchField(rawValue: argument[..<colon].lowercased()) != nil {
+        return "\(argument[...colon])\"\(argument[argument.index(after: colon)...])\""
+      }
+      return "\"\(argument)\""
+    }
+
     private static func term(from word: String) throws -> SearchTerm {
       guard let colon = word.firstIndex(of: ":"),
         let field = SearchField(rawValue: word[..<colon].lowercased())

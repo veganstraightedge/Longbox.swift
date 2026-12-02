@@ -59,4 +59,14 @@ import Testing
   @Test func refusesAnUnknownMissingValue() {
     #expect(throws: LongboxError.invalidQuery("missing: takes metadata")) { try Longbox.SearchQuery("missing:covers") }
   }
+
+  @Test func readsShellArguments() throws {
+    let query = try Longbox.SearchQuery(arguments: ["writer:Kelly Sue", "bitch planet", "year:2014"])
+    #expect(query.terms == [.field(.writer, "Kelly Sue"), .text("bitch planet"), .field(.year, "2014")])
+  }
+
+  @Test func keepsQuotesAlreadyThereInArguments() throws {
+    let query = try Longbox.SearchQuery(arguments: [#"writer:"Kelly Sue""#, "saga"])
+    #expect(query.terms == [.field(.writer, "Kelly Sue"), .text("saga")])
+  }
 }

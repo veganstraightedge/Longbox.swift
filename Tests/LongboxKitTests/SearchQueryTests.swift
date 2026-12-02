@@ -1,0 +1,62 @@
+import Testing
+
+@testable import LongboxKit
+
+@Suite struct SearchQueryTests {
+  @Test func readsBareTerms() throws {
+    let query = try Longbox.SearchQuery("saga vaughan")
+    #expect(query.terms == [.text("saga"), .text("vaughan")])
+  }
+
+  @Test func readsFieldTerms() throws {
+    let query = try Longbox.SearchQuery("publisher:Image year:2012")
+    #expect(query.terms == [.field(.publisher, "Image"), .field(.year, "2012")])
+  }
+
+  @Test func readsQuotedValues() throws {
+    let query = try Longbox.SearchQuery(#"writer:"Kelly Sue" "bitch planet""#)
+    #expect(query.terms == [.field(.writer, "Kelly Sue"), .text("bitch planet")])
+  }
+
+  @Test func readsFieldNamesInAnyCase() throws {
+    #expect(try Longbox.SearchQuery("Series:Saga").terms == [.field(.series, "Saga")])
+  }
+
+  @Test func readsAnUnknownFieldAsText() throws {
+    #expect(try Longbox.SearchQuery("Batman:Year").terms == [.text("Batman:Year")])
+  }
+
+  @Test func readsEveryField() throws {
+    let names = [
+      "series", "title", "publisher", "imprint", "writer", "artist", "character", "team", "arc", "genre", "tag",
+      "year", "number", "volume", "format", "path",
+    ]
+    for name in names {
+      #expect(try Longbox.SearchQuery("\(name):x").terms.first?.isField == true, "\(name)")
+    }
+    #expect(try Longbox.SearchQuery("read:yes read:NO").terms == [.field(.read, "yes"), .field(.read, "NO")])
+    #expect(try Longbox.SearchQuery("missing:metadata").terms == [.field(.missing, "metadata")])
+  }
+
+  @Test func readsAnEmptyQuery() throws {
+    #expect(try Longbox.SearchQuery("   ").terms.isEmpty)
+  }
+
+  @Test func refusesAnUnclosedQuote() {
+    #expect(throws: LongboxError.invalidQuery(#"unclosed quote in writer:"Kelly"#)) {
+      try Longbox.SearchQuery(#"writer:"Kelly"#)
+    }
+  }
+
+  @Test func refusesAFieldWithNoValue() {
+    #expect(throws: LongboxError.invalidQuery("no value for series:")) { try Longbox.SearchQuery("series:") }
+  }
+
+  @Test func refusesAnUnknownReadValue() {
+    #expect(throws: LongboxError.invalidQuery("read: takes yes or no")) { try Longbox.SearchQuery("read:maybe") }
+  }
+
+  @Test func refusesAnUnknownMissingValue() {
+    #expect(throws: LongboxError.invalidQuery("missing: takes metadata")) { try Longbox.SearchQuery("missing:covers") }
+  }
+}

@@ -14,10 +14,26 @@ struct PendingApplyCommand: ParsableCommand {
 
   @OptionGroup var options: LibraryOptions
 
+  @Option(help: "Apply this change anyway, though its file changed since it was queued (an id `pending` lists).")
+  var force: [String] = []
+
   func run() throws {
     let library = try options.open()
     let index = try options.index(of: library)
-    let report = try library.applyPendingChanges(index: index)
+    var report = Longbox.PendingReport()
+    if force.isEmpty {
+      report = try library.applyPendingChanges(index: index)
+    } else {
+      for id in force {
+        guard let change = try library.pendingChanges().first(where: { $0.id == id }) else {
+          throw ValidationError("No pending change \(id)")
+        }
+        let applied = try library.applyPendingChange(change, index: index, force: true)
+        report.applied += applied.applied
+        report.conflicts += applied.conflicts
+        report.waiting += applied.waiting
+      }
+    }
     print("Applied \(report.applied.count), waiting \(report.waiting.count), conflicts \(report.conflicts.count).")
     for conflict in report.conflicts {
       let issue = "\(conflict.change.reference.root ?? "?"):\(conflict.change.reference.path ?? "?")"

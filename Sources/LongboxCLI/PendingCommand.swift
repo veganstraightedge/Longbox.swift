@@ -22,9 +22,9 @@ struct PendingCommand: ParsableCommand {
       switch change.kind {
       case .edit:
         let edits = change.changes.keys.sorted().map { "\($0)=\(change.changes[$0] ?? "")" }
-        print("edit \(issue) \(edits.joined(separator: " "))")
+        print("\(change.id) edit \(issue) \(edits.joined(separator: " "))")
       case .move:
-        print("move \(issue) → \(change.destination?.root ?? "?"):\(change.destination?.path ?? "?")")
+        print("\(change.id) move \(issue) → \(change.destination?.root ?? "?"):\(change.destination?.path ?? "?")")
       }
     }
     if changes.isEmpty { print("Nothing pending.") }

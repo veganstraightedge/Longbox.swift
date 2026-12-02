@@ -65,6 +65,31 @@ import Testing
     #expect(try ComicBook(path: file.path).info()?.title == "Theirs")
   }
 
+  @Test func appliesAConflictedChangeWhenForced() throws {
+    let scanned = try ScannedLibrary()
+    let saga = try scanned.issue(sagaOne)
+    try scanned.library.queueEdit(of: saga, changes: ["Title": "Mine"])
+    let file = scanned.library.metadataRoot.appending(path: sagaOne)
+    _ = try Longbox.ComicInfoWriter.write(["Title": "Theirs"], to: file, originals: .folder(file))
+    try scanned.library.scan(into: scanned.index)
+    let change = try #require(try scanned.library.pendingChanges().first)
+
+    let report = try scanned.library.applyPendingChange(
+      change, index: scanned.index, originals: .folder(scanned.library.stateFolder.appending(path: "originals")),
+      force: true)
+    #expect(report.applied == [change])
+    #expect(try scanned.library.pendingChanges().isEmpty)
+    #expect(try ComicBook(path: file.path).info()?.title == "Mine")
+  }
+
+  @Test func neverForcesOverATakenDestination() throws {
+    let scanned = try ScannedLibrary()
+    try scanned.library.queueMove(of: scanned.issue(sandman), to: Longbox.IssueReference(root: "main", path: sagaOne))
+    let change = try #require(try scanned.library.pendingChanges().first)
+    let report = try scanned.library.applyPendingChange(change, index: scanned.index, force: true)
+    #expect(report.conflicts.map(\.problem) == [.destinationExists])
+  }
+
   @Test func keepsAConflictWhenTheDestinationIsTaken() throws {
     let scanned = try ScannedLibrary()
     try scanned.library.queueMove(of: scanned.issue(sandman), to: Longbox.IssueReference(root: "main", path: sagaOne))

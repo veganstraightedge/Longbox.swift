@@ -15,44 +15,59 @@ extension Longbox.Library {
   public func applyPendingChanges(
     index: Longbox.Index, originals: Longbox.OriginalsDisposal? = nil
   ) throws -> Longbox.PendingReport {
+    var report = Longbox.PendingReport()
+    for change in try pendingChanges() {
+      let applied = try applyPendingChange(change, index: index, originals: originals)
+      report.applied += applied.applied
+      report.conflicts += applied.conflicts
+      report.waiting += applied.waiting
+    }
+    return report
+  }
+
+  /// Applies one queued change, as ``applyPendingChanges(index:originals:)`` does.
+  ///
+  /// With `force`, an edit or move is applied even though the file changed since it was queued
+  /// (resolving that conflict by writing anyway). A missing issue or a taken destination is still a
+  /// conflict: nothing is ever overwritten.
+  @discardableResult
+  public func applyPendingChange(
+    _ change: Longbox.PendingChange, index: Longbox.Index, originals: Longbox.OriginalsDisposal? = nil,
+    force: Bool = false
+  ) throws -> Longbox.PendingReport {
     let originals = originals ?? .trash(fallback: stateFolder.appending(path: "originals"))
     var report = Longbox.PendingReport()
+    let conflict = { (problem: Longbox.PendingProblem) -> Longbox.PendingReport in
+      report.conflicts.append(Longbox.PendingConflict(change: change, problem: problem))
+      return report
+    }
 
-    for change in try pendingChanges() {
-      guard let issue = try index.resolve(change.reference) else {
-        report.conflicts.append(Longbox.PendingConflict(change: change, problem: .missing))
-        continue
-      }
-      let destinationRoot = try change.destination?.root.map { try contentRoot(id: $0) }
-      guard isReachable(try contentRoot(id: issue.root)), destinationRoot.map(isReachable) ?? true else {
-        report.waiting.append(change)
-        continue
-      }
+    guard let issue = try index.resolve(change.reference) else { return conflict(.missing) }
+    let destinationRoot = try change.destination?.root.map { try contentRoot(id: $0) }
+    guard isReachable(try contentRoot(id: issue.root)), destinationRoot.map(isReachable) ?? true else {
+      report.waiting.append(change)
+      return report
+    }
 
-      let file = try url(of: issue)
-      if let fingerprint = change.reference.fingerprint, try Longbox.Fingerprint.of(file) != fingerprint {
-        report.conflicts.append(Longbox.PendingConflict(change: change, problem: .changedSinceQueued))
-        continue
-      }
+    let file = try url(of: issue)
+    if !force, let fingerprint = change.reference.fingerprint, try Longbox.Fingerprint.of(file) != fingerprint {
+      return conflict(.changedSinceQueued)
+    }
 
-      do {
-        switch change.kind {
-        case .edit:
-          try applyEdit(change, to: issue, at: file, index: index, originals: originals)
-        case .move:
-          guard let destinationRoot, let path = change.destination?.path,
-            !FileManager.default.fileExists(atPath: url(of: destinationRoot).appending(path: path).path)
-          else {
-            report.conflicts.append(Longbox.PendingConflict(change: change, problem: .destinationExists))
-            continue
-          }
-          try move(issue, toRoot: destinationRoot.id, path: path, index: index)
-        }
-        try removePendingChange(change)
-        report.applied.append(change)
-      } catch {
-        report.conflicts.append(Longbox.PendingConflict(change: change, problem: .failed(error.localizedDescription)))
+    do {
+      switch change.kind {
+      case .edit:
+        try applyEdit(change, to: issue, at: file, index: index, originals: originals)
+      case .move:
+        guard let destinationRoot, let path = change.destination?.path,
+          !FileManager.default.fileExists(atPath: url(of: destinationRoot).appending(path: path).path)
+        else { return conflict(.destinationExists) }
+        try move(issue, toRoot: destinationRoot.id, path: path, index: index)
       }
+      try removePendingChange(change)
+      report.applied.append(change)
+    } catch {
+      return conflict(.failed(error.localizedDescription))
     }
     return report
   }

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
 ### Changed
 
 - **Async library work runs on the caller's actor**: `Library.scan(into:covers:batchSize:progress:)`, `download(itemIDs:from:index:credentials:session:progress:)`, `browse(sourceNamed:…)`, `search(sources:…)` and `applyMetadata(matchID:to:lookup:index:)` are `nonisolated(nonsending)`, so an actor that owns a library and its index can call them under Swift 6 strict concurrency without wrapping them in `@unchecked Sendable`.

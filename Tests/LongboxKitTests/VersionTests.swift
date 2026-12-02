@@ -4,6 +4,6 @@ import Testing
 
 @Suite struct VersionTests {
   @Test func version() {
-    #expect(Longbox.version == "0.7.0")
+    #expect(Longbox.version == "0.8.0")
   }
 }

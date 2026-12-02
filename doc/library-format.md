@@ -210,6 +210,18 @@ Fields: `series title publisher imprint writer artist` (penciller, inker, colori
 
 Text fields match case-insensitively as substrings; `year number volume` match exactly. Results sort by publisher, series, volume, number (natural order), path.
 
+## Clarifications (resolved while building)
+
+- Hidden entries, `_longbox*` and `Scripts/` are skipped at **any depth** of a content root.
+- `issues.format` is the file extension (`cbz`), not ComicInfo's `Format` element.
+- `issues_fts` is kept in step with `issues` by triggers (insert/update/delete).
+- Issue details: each field is filled independently, in order of preference. `metadata_source` is `comicinfo` whenever a ComicInfo.xml was read.
+- Series folder year: the earliest year among indexed issues with the exact same series and volume.
+- Search: an unknown field is an error; a bare word is an FTS prefix match; `number:` is an exact text match; missing values sort first.
+- `_longbox.yml` writes the loaded keys plus `version`, `created`, `updated`, `id`; defaults are not written out.
+- Sync: the metadata root's content goes to `<destination>/`; other content roots go to `<destination>/<root id>/`. The copy keeps the library id.
+- Pending: one entry per issue and kind (a second edit merges, a second move replaces the destination). An existing destination is a conflict.
+
 ## CLI (both `longbox` executables)
 
 ```

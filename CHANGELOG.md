@@ -24,4 +24,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Longbox.PublisherSummary`** and **`Longbox.SeriesSummary`**: the publishers, and the series (by publisher and volume, with their first year), of a list of issues, with how many issues each has.
 - **`Longbox.Slug`**: the file names of Lists, smart lists and progress files: accents dropped, lowercase, hyphenated, `untitled` when empty, numbered on a clash.
 - **`Index.resolve(_:)`**: the issue a reference points at: by a metadata id, then by fingerprint and size, then by root and path, preferring the same path among several matches.
+- **`Longbox.ReadingList`**: Lists, ordered lists of issue references in `_longbox/lists/<slug>.yml`. The library makes, finds (by name or slug), saves and deletes them; items can be added, moved and removed.
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

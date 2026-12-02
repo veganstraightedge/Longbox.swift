@@ -1,5 +1,5 @@
 {
-  "originHash" : "f65ed7df1441595a1ced26095ad740a11efec6c41859a0ef07539c0a417236d3",
+  "originHash" : "97636cb4f88fd4613bd8b5f33cfbacca8dffa25790d03fabcfea72c5412e7f24",
   "pins" : [
     {
       "identity" : "aexml",
@@ -17,6 +17,15 @@
       "state" : {
         "revision" : "099704c7a78312f049b0cc327245218210c53714",
         "version" : "0.9.2"
+      }
+    },
+    {
+      "identity" : "comicbooksource.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/veganstraightedge/ComicBookSource.swift.git",
+      "state" : {
+        "revision" : "6ae5cb213cbe447a1502666446e296cbc76166bc",
+        "version" : "0.1.0"
       }
     },
     {

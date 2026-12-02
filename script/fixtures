@@ -137,3 +137,17 @@ make_cbz(
   }
 )
 puts "Built #{EXTRA}"
+
+# A folder of comics to use as a comic book source.
+SOURCE = File.join(ROOT, 'Tests/LongboxKitTests/Fixtures/source-folder')
+FileUtils.rm_rf(SOURCE)
+make_cbz(
+  File.join(SOURCE, 'Image/Saga/Saga 004 (2012).cbz'),
+  pages: { 'saga-004-01.png' => ONE_PIXEL_PNG },
+  info: { 'Series' => 'Saga', 'Number' => '4', 'Volume' => '1', 'Year' => '2012', 'Publisher' => 'Image' }
+)
+make_cbz(
+  File.join(SOURCE, 'Dark Horse/Hellboy 001 (1994).cbz'),
+  pages: { 'hellboy-001-01.png' => ONE_PIXEL_PNG }
+)
+puts "Built #{SOURCE}"

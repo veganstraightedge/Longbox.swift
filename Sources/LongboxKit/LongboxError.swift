@@ -41,6 +41,10 @@ public enum LongboxError: Error, Equatable, LocalizedError {
   case credentialsNotPrivate(String)
   /// A metadata match id that isn't among the matches.
   case noSuchMatch(String)
+  /// A comic book source that isn't registered.
+  case noSuchSource(String)
+  /// A comic book source name already registered.
+  case sourceExists(String)
 
   public var errorDescription: String? {
     switch self {
@@ -61,6 +65,8 @@ public enum LongboxError: Error, Equatable, LocalizedError {
     case .destinationInsideLibrary(let path): "Can't sync into the library itself: \(path)"
     case .credentialsNotPrivate(let path): "\(path) can be read by others: run chmod 600 on it"
     case .noSuchMatch(let id): "No match \(id)"
+    case .noSuchSource(let name): "No source named \(name)"
+    case .sourceExists(let name): "A source named \(name) is already registered"
     }
   }
 }

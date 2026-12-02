@@ -29,6 +29,7 @@ let package = Package(
     .package(url: "https://github.com/veganstraightedge/ComicInfoMetron.swift.git", from: "0.3.0"),
     .package(url: "https://github.com/veganstraightedge/ComicInfoComicVine.swift.git", from: "0.3.0"),
     .package(url: "https://github.com/veganstraightedge/ComicInfoGrandComicsDatabase.swift.git", from: "0.3.0"),
+    .package(url: "https://github.com/veganstraightedge/ComicBookSource.swift.git", from: "0.1.0"),
     .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
   ],
   targets: [
@@ -38,6 +39,7 @@ let package = Package(
       name: "LongboxKit",
       dependencies: [
         .product(name: "AEXML", package: "AEXML"),
+        .product(name: "ComicBookSource", package: "ComicBookSource.swift"),
         .product(name: "ComicInfoComicVine", package: "ComicInfoComicVine.swift"),
         .product(name: "ComicInfoGrandComicsDatabase", package: "ComicInfoGrandComicsDatabase.swift"),
         .product(name: "ComicInfoLocal", package: "ComicInfoLocal.swift"),

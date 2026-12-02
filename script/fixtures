@@ -108,7 +108,7 @@ File.write(File.join(LIBRARY, 'Publishers/DC Comics/Sandman, The v02 (1989)/.hid
 
 make_cbz(
   File.join(LIBRARY, 'Inbox/Saga_002 (Image) (2012) (digital) (Son of Ultron-Empire).cbz'),
-  pages: { '01.png' => ONE_PIXEL_PNG }
+  pages: { 'saga-002-01.png' => ONE_PIXEL_PNG }
 )
 FileUtils.cp(saga_one, File.join(LIBRARY, 'Inbox/Saga v01 001 (2012) copy.cbz'))
 File.write(File.join(LIBRARY, 'Inbox/broken.cbz'), "This is not a zip archive.\n")

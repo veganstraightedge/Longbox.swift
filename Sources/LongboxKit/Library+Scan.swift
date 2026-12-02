@@ -48,7 +48,8 @@ extension Longbox.Library {
 
   /// The comic files in a content root, with their `/`-separated paths in it.
   ///
-  /// Hidden files and folders, anything named `_longbox…`, and the root's `Scripts/` are skipped.
+  /// Hidden files and folders, anything named `_longbox…`, and `Scripts/` folders are skipped, at
+  /// any depth.
   public func comicFiles(in root: Longbox.ContentRoot) throws -> [(url: URL, path: String)] {
     let folder = url(of: root)
     let prefixLength = folder.standardizedFileURL.pathComponents.count
@@ -63,7 +64,7 @@ extension Longbox.Library {
       let name = file.lastPathComponent
       let isDirectory = (try? file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
 
-      if name.hasPrefix("_longbox") || (components.count == 1 && name == "Scripts" && isDirectory) {
+      if name.hasPrefix("_longbox") || (name == "Scripts" && isDirectory) {
         if isDirectory { enumerator.skipDescendants() }
         continue
       }

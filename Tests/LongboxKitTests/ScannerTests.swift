@@ -29,6 +29,19 @@ import Testing
     #expect(report.removed == 0)
   }
 
+  @Test func skipsScriptsAndLongboxFoldersAtAnyDepth() throws {
+    let library = try Longbox.Library(at: Fixtures.copy("library"))
+    let fileManager = FileManager.default
+    for folder in ["Inbox/Scripts", "Inbox/_longbox-old"] {
+      let destination = library.metadataRoot.appending(path: folder)
+      try fileManager.createDirectory(at: destination, withIntermediateDirectories: true)
+      try fileManager.copyItem(
+        at: library.metadataRoot.appending(path: "Scripts/skipped.cbz"), to: destination.appending(path: "skipped.cbz"))
+    }
+    let root = try library.contentRoot(id: "main")
+    #expect(try library.comicFiles(in: root).map(\.path).sorted() == comics)
+  }
+
   @Test func skipsWhatIsUnchanged() throws {
     let (library, index, _) = try scanned()
     let report = try library.scan(into: index)

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Scans skip `Scripts/` folders at any depth**, as they already did hidden and `_longbox…` ones.
 - **An unknown search field is an error** (`batman:year`), as the library format now says. A colon after anything but letters (`12:30`) is still text.
 
 ## [0.1.0] - 2026-12-02

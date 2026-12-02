@@ -194,7 +194,7 @@ CREATE TABLE issues (
   publisher TEXT, imprint TEXT, writer TEXT, penciller TEXT, inker TEXT, colorist TEXT, letterer TEXT,
   cover_artist TEXT, editor TEXT, summary TEXT, genre TEXT, tags TEXT, characters TEXT, teams TEXT,
   story_arc TEXT, web TEXT, page_count INTEGER, manga TEXT, age_rating TEXT,
-  metron TEXT, comic_vine TEXT, gcd TEXT, added REAL,
+  metron TEXT, comic_vine TEXT, gcd TEXT,
   UNIQUE (root, path)
 );
 CREATE VIRTUAL TABLE issues_fts USING fts5(
@@ -206,8 +206,6 @@ CREATE VIRTUAL TABLE issues_fts USING fts5(
 
 A scan updates only files whose `size` or `mtime` changed, removes rows for files gone from **reachable** roots, and never touches rows of unreachable roots (that's what makes offline browsing work).
 
-`added` is when the index first saw the file (seconds since 1970, like `mtime`). It's kept when the file changes, moves or is renamed through Longbox, and Recently Added sorts by it, newest first. An index made before it gets the column with each row's `mtime`.
-
 ## Search query syntax
 
 Space-separated terms, all must match. `field:value` or `field:"quoted value"`; a bare term is full-text over every FTS column.
@@ -215,8 +213,6 @@ Space-separated terms, all must match. `field:value` or `field:"quoted value"`; 
 Fields: `series title publisher imprint writer artist` (penciller, inker, colorist, cover artist) `character team arc genre tag year number volume format path` and `read:yes|no` (from progress), `missing:metadata` (`metadata_source = filename`).
 
 Text fields match case-insensitively as substrings; `year number volume` match exactly. Results sort by publisher, series, volume, number (natural order), path.
-
-**Exact matches:** `field:=value` or `field:="quoted value"` matches the whole value, case-insensitively (SQL `lower(column) = lower(value)`; for `artist`, any of its columns), not a substring: `publisher:=Image` finds Image but not Image Comics. `field:=""` matches issues with no value (NULL or empty): `publisher:=""` finds issues without a publisher. For `year volume number` it's the same as without `=`. `read:=` and `missing:=` are read as `read:` and `missing:`.
 
 ## Clarifications (resolved while building)
 
@@ -228,7 +224,13 @@ Text fields match case-insensitively as substrings; `year number volume` match e
 - Search: an unknown field is an error; a bare word is an FTS prefix match; `number:` is an exact text match; missing values sort first.
 - `_longbox.yml` writes the loaded keys plus `version`, `created`, `updated`, `id`; defaults are not written out.
 - Sync: the metadata root's content goes to `<destination>/`; other content roots go to `<destination>/<root id>/`. The copy keeps the library id.
-- Pending: one entry per issue and kind (a second edit merges, a second move replaces the destination). An existing destination is a conflict. Applied oldest first, ties by id. An issue that can't be found is a `missing` conflict.
+- Pending: one entry per issue and kind (a second edit merges, a second move replaces the destination). An existing destination is a conflict. Applied oldest first, ties by id. An issue that can't be found is a `missing` conflict. `pending apply --force ID` skips only the "changed since queued" check; a taken destination is never overwritten and a missing issue can't be forced.
+- Exact match: `field:=value` or `field:="quoted value"` matches the whole value ignoring ASCII case; `field:=""` finds issues with no value; `artist:=` matches any of its four columns; for `year`/`volume`/`number` it's the same as `field:`; `read:=`/`missing:=` read as `read:`/`missing:`.
+- Index column `added REAL` (after `mtime`): the time the file was first seen, kept across changes, moves, renames and Longbox edits. An older index gets it on open, filled from `mtime`. Recently Added sorts by `added` (newest first), then path.
+- Duplicates by fingerprint (serving, resolving a file): the first copy by root and path whose file is reachable, else the first.
+- Every finished scan removes cover thumbnails of files gone from reachable roots (even with `--no-covers`); covers of issues on unreachable roots are kept. A cancelled scan removes nothing.
+- Scans commit in batches of 200 files.
+- The index opens in WAL journal mode with a 5-second busy timeout, so a server's reads don't fail while a scan commits.
 - Search terms: a word is a field term only when the text before its first colon is ASCII letters (`12:30` is plain text). Each bare word is its own FTS prefix term (all must match). Field text matches use `LIKE` substrings with `%`/`_` escaped. `read:` takes only `yes|no`, `missing:` only `metadata`; anything else is an error.
 - Series from a series folder is used as written (`Sandman, The`), minus trailing ` (yyyy)` and ` v##`.
 - `issues.tags` holds the file name's `@Tags` (e.g. `@Adult`), space-separated.

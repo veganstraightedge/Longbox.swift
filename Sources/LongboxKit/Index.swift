@@ -52,6 +52,8 @@ extension Longbox {
       try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
       database = try SQLiteDatabase(path: url.path)
+      // Readers, such as a server's connection, don't wait for a writer, and the other way round.
+      _ = try database.rows("PRAGMA journal_mode = WAL")
       coversFolder = Self.coversFolder(indexURL: url)
       try database.execute(Self.schema)
       try addAddedColumn()
@@ -221,13 +223,13 @@ extension Longbox {
         CREATE TABLE IF NOT EXISTS issues (
           id INTEGER PRIMARY KEY,
           root TEXT NOT NULL, path TEXT NOT NULL,
-          size INTEGER NOT NULL, mtime REAL NOT NULL, fingerprint TEXT NOT NULL, format TEXT NOT NULL,
+          size INTEGER NOT NULL, mtime REAL NOT NULL, added REAL, fingerprint TEXT NOT NULL, format TEXT NOT NULL,
           metadata_source TEXT NOT NULL,
           series TEXT, number TEXT, volume INTEGER, year INTEGER, month INTEGER, title TEXT,
           publisher TEXT, imprint TEXT, writer TEXT, penciller TEXT, inker TEXT, colorist TEXT, letterer TEXT,
           cover_artist TEXT, editor TEXT, summary TEXT, genre TEXT, tags TEXT, characters TEXT, teams TEXT,
           story_arc TEXT, web TEXT, page_count INTEGER, manga TEXT, age_rating TEXT,
-          metron TEXT, comic_vine TEXT, gcd TEXT, added REAL,
+          metron TEXT, comic_vine TEXT, gcd TEXT,
           UNIQUE (root, path)
         );
         CREATE VIRTUAL TABLE IF NOT EXISTS issues_fts USING fts5(

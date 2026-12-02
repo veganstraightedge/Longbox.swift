@@ -25,6 +25,8 @@ final class SQLiteDatabase {
       sqlite3_close(handle)
       throw error
     }
+    // Wait up to 5 s for another connection's lock, rather than failing at once.
+    sqlite3_busy_timeout(handle, 5000)
   }
 
   deinit {

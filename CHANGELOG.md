@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The index opens in WAL journal mode with a 5-second busy timeout**, as the library format now says, so another connection to it (such as the OPDS server's) reads while a scan commits, and waits for a lock rather than failing with "database is locked". A new index has `added` right after `mtime`, as the format lists it.
+
 ## [0.7.0] - 2026-12-02
 
 ### Added

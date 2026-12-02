@@ -119,3 +119,21 @@ make_cbz(File.join(LIBRARY, 'Scripts/skipped.cbz'), pages: { '01.png' => ONE_PIX
 make_cbz(File.join(LIBRARY, '_longbox-backup/skipped.cbz'), pages: { '01.png' => ONE_PIXEL_PNG })
 
 puts "Built #{LIBRARY}"
+
+# A comic whose ComicInfo.xml has elements ComicInfo.swift doesn't model, to check edits keep them.
+EXTRA = File.join(ROOT, 'Tests/LongboxKitTests/Fixtures/comics')
+FileUtils.rm_rf(EXTRA)
+FileUtils.mkdir_p(EXTRA)
+make_cbz(
+  File.join(EXTRA, 'extra-elements.cbz'),
+  pages: { '01.png' => ONE_PIXEL_PNG },
+  info: {
+    'Title' => 'Chapter One',
+    'Series' => 'Saga',
+    'Number' => '1',
+    'Summary' => 'War.',
+    'Tags' => 'space opera',
+    'GTIN' => '9781607066019',
+  }
+)
+puts "Built #{EXTRA}"

@@ -21,7 +21,7 @@
 - Search results with no publisher (or series, volume, number) sort first, as an empty string.
 - Issue details fall back per field: ComicInfo.xml, then the file name, then the folders. The file name is read as `cleaner.parse(cleaner.clean(name))` with the library's rules, so raw Inbox names parse too, and its series comes back in natural form (`The Sandman`). The series from a series folder is taken literally, as the spec says (`Sandman, The`), not naturalized.
 - `@Tags` are taken out of the cleaned name before `parse`, since `parse` would leave them in the series.
-- `tags` in the index holds the file name's `@Tags` (ComicInfo.Issue has no Tags element), comma-separated.
+- `tags` in the index holds the file name's `@Tags`, with the `@`, space-separated (per the format's clarifications).
 - `page_count` falls back to counting the archive's pages when ComicInfo.xml has no PageCount.
 - Progress files are named by the slug of the issue's series alone (not its volume); issues with no series go in `untitled.yml`.
 - Two issue references "match" (for progress and favorites) when they share a metadata id, a fingerprint and size, or a root and path.
@@ -30,7 +30,7 @@
 - Organizer: the series folder's year is the earliest year of indexed issues with the same series and volume (any publisher). The file keeps its extension as it is. An issue with a series but no publisher goes to `Inbox/<Series folder>/` (so `broken.cbz` becomes `Inbox/broken/broken.cbz`). Destinations already in the index or already planned in the same run count as taken. A publisher's `/` and `:` become `-` in its folder name.
 - When organizing would move a file into an unreachable root, the pending move's destination is the content root id and path; the file's own root being offline skips it (reported).
 - Pending changes are applied oldest first; ties broken by id. A change whose issue can't be resolved is a conflict (`missing`), not dropped. An edit's fingerprint is compared with the file on disk; a move's destination that exists on disk is a conflict.
-- Applying an edit writes ComicInfo.xml through ComicInfo.swift (`Issue.save`), so ComicInfo elements ComicInfo.swift doesn't model (such as `Tags`) are lost from that file. Element changes are mapped to ComicInfo.swift's coding keys through a JSON round trip; unknown elements are an error.
+- Applying an edit edits ComicInfo.xml in place with AEXML (as the Ruby side does). Any valid XML element name can be changed; whole-number elements (Year, Month, Day, Volume, Count, AlternateCount, PageCount) must be numbers. Changes are applied in element-name order, so new elements are appended alphabetically. AEXML rewrites the XML declaration and indentation.
 - Converting on write puts the original in the Trash by default; `OriginalsDisposal.folder` (used by tests) moves it to a folder instead, and the Trash falls back to `_longbox/originals/` where it fails.
 - `longbox import` converts `.cbr`, `.cba`, `.pdf` and `.epub` to `.cbz` (via ComicBook extract and archive); with `--move`, the original is deleted after a conversion. It then organizes when `organize` is on. `longbox pending apply` organizes after applying anything.
 - `clean` renames only within `Inbox/` of the inbox root, at any depth; names that would clash are all left alone and reported (`issues.rb` renamed regardless).

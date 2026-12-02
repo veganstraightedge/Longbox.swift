@@ -1,5 +1,5 @@
 {
-  "originHash" : "299ca2fe466369acf3ce81c1cfb0e0fdee57a137d0dfa5dfbc8584cd4ee03fc3",
+  "originHash" : "f65ed7df1441595a1ced26095ad740a11efec6c41859a0ef07539c0a417236d3",
   "pins" : [
     {
       "identity" : "aexml",
@@ -29,6 +29,42 @@
       }
     },
     {
+      "identity" : "comicinfocomicvine.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/veganstraightedge/ComicInfoComicVine.swift.git",
+      "state" : {
+        "revision" : "eac4c3f60b38e215b820fc2463480a255d3d4161",
+        "version" : "0.3.0"
+      }
+    },
+    {
+      "identity" : "comicinfograndcomicsdatabase.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/veganstraightedge/ComicInfoGrandComicsDatabase.swift.git",
+      "state" : {
+        "revision" : "49572c28d43e924038699e0b23a87513efd85b78",
+        "version" : "0.3.0"
+      }
+    },
+    {
+      "identity" : "comicinfolocal.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/veganstraightedge/ComicInfoLocal.swift.git",
+      "state" : {
+        "revision" : "14883389d1af3e5344fe86f5afa9be289aa11ccc",
+        "version" : "0.1.0"
+      }
+    },
+    {
+      "identity" : "comicinfometron.swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/veganstraightedge/ComicInfoMetron.swift.git",
+      "state" : {
+        "revision" : "7d65030c4a0fa03a176ea848328c5ad03b6db442",
+        "version" : "0.3.0"
+      }
+    },
+    {
       "identity" : "plzmasdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/veganstraightedge/PLzmaSDK.git",
@@ -44,6 +80,15 @@
       "state" : {
         "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
         "version" : "1.8.2"
+      }
+    },
+    {
+      "identity" : "swiftsoup",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/scinfu/SwiftSoup.git",
+      "state" : {
+        "revision" : "83ccafb50878ed7ea8886f4a3b107fa4caece252",
+        "version" : "2.14.5"
       }
     },
     {

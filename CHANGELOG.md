@@ -19,4 +19,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Longbox.IssueDetails`**: what the library knows about one comic file: its root, path, size, modification time, fingerprint and format, and its details from its `ComicInfo.xml` (read with ComicBook.swift), or else from its file name, series folder and publisher folder.
 - **`Longbox.IssueReference`**: the clues that point at one issue (root, path, size, fingerprint, metadata ids).
 - **`Longbox.Index`**: the library's SQLite index of issue details, with FTS5 full-text search kept in step by triggers, and when each content root was last scanned. The command-line tools keep it in `$XDG_DATA_HOME/longbox/<library id>/index.sqlite3`.
+- **`Library.scan(into:)`**: brings the index up to date with each reachable content root, reading only files whose size or modification time changed, removing rows of files that are gone, and leaving rows of unreachable roots alone. Hidden files, `_longbox…` and `Scripts/` are skipped.
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

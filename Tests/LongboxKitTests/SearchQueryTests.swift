@@ -18,6 +18,18 @@ import Testing
     #expect(query.terms == [.field(.writer, "Kelly Sue"), .text("bitch planet")])
   }
 
+  @Test func readsExactFieldTerms() throws {
+    #expect(try Longbox.SearchQuery("publisher:=Image").terms == [.exactField(.publisher, "Image")])
+    #expect(try Longbox.SearchQuery(#"series:="The Sandman""#).terms == [.exactField(.series, "The Sandman")])
+    #expect(try Longbox.SearchQuery(#"publisher:="""#).terms == [.exactField(.publisher, "")])
+    #expect(
+      try Longbox.SearchQuery(arguments: ["publisher:=Image Comics"]).terms == [.exactField(.publisher, "Image Comics")])
+  }
+
+  @Test func readsAnExactReadOrMissingTermAsTheUsualOne() throws {
+    #expect(try Longbox.SearchQuery("read:=yes").terms == [.field(.read, "yes")])
+  }
+
   @Test func readsFieldNamesInAnyCase() throws {
     #expect(try Longbox.SearchQuery("Series:Saga").terms == [.field(.series, "Saga")])
   }

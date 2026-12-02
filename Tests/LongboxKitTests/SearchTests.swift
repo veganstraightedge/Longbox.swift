@@ -17,6 +17,19 @@ import Testing
     #expect(try library.paths("path:sandman") == [sandman])
   }
 
+  @Test func matchesAWholeValueWithEquals() throws {
+    let library = try ScannedLibrary()
+    #expect(try library.paths("publisher:=image") == [sagaTwo])
+    #expect(try library.paths(#"publisher:="Image Comics""#) == [sagaOneCopy, sagaOne, sagaThree])
+    #expect(try library.paths(#"series:="the sandman""#) == [sandman])
+    #expect(try library.paths("series:=sag").isEmpty)
+  }
+
+  @Test func matchesAMissingValueWithEqualsNothing() throws {
+    let library = try ScannedLibrary()
+    #expect(try library.paths(#"publisher:="""#) == ["Inbox/broken.cbz"])
+  }
+
   @Test func matchesArtistsInEveryArtRole() throws {
     let library = try ScannedLibrary()
     #expect(try library.paths("artist:staples") == [sagaOneCopy, sagaOne, sagaThree])

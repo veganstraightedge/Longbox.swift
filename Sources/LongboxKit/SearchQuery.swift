@@ -8,7 +8,8 @@ extension Longbox {
   ///
   /// Terms are separated by spaces, and all of them have to match. A term is `field:value`,
   /// `field:"quoted value"`, or bare text, which is searched for in every full-text column. A field
-  /// that isn't a ``SearchField`` is an error.
+  /// that isn't a ``SearchField`` is an error. `field:=value` (or `field:="quoted value"`) matches
+  /// the whole value, in any case, and `field:=""` issues without one.
   public struct SearchQuery: Equatable, Hashable, Sendable {
     /// The query as written.
     public var text: String
@@ -46,7 +47,10 @@ extension Longbox {
       let name = word[..<colon].lowercased()
       guard let field = SearchField(rawValue: name) else { throw LongboxError.invalidQuery("unknown field \(name)") }
 
-      let value = unquoted(String(word[word.index(after: colon)...]))
+      var value = unquoted(String(word[word.index(after: colon)...]))
+      let isExact = value.hasPrefix("=")
+      if isExact { value.removeFirst() }
+      if isExact, field != .read, field != .missing { return .exactField(field, value) }
       guard !value.isEmpty else { throw LongboxError.invalidQuery("no value for \(word)") }
       if field == .read, !["yes", "no"].contains(value.lowercased()) {
         throw LongboxError.invalidQuery("read: takes yes or no")

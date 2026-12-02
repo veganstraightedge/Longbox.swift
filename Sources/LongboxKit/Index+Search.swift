@@ -37,6 +37,17 @@ extension Longbox.Index {
           conditions.append("(" + columns.map { "\($0) LIKE ? ESCAPE '\\'" }.joined(separator: " OR ") + ")")
           values.append(contentsOf: columns.map { _ in Self.substringPattern(value) })
         }
+      case .exactField(let field, let value):
+        let columns = Self.columns(for: field)
+        if value.isEmpty {
+          conditions.append("(" + columns.map { "(\($0) IS NULL OR \($0) = '')" }.joined(separator: " OR ") + ")")
+        } else if [.year, .volume].contains(field) {
+          conditions.append("\(columns[0]) = ?")
+          values.append(Int(value) ?? Int.min)
+        } else {
+          conditions.append("(" + columns.map { "lower(\($0)) = lower(?)" }.joined(separator: " OR ") + ")")
+          values.append(contentsOf: columns.map { _ in value })
+        }
       }
     }
 

@@ -214,6 +214,8 @@ Fields: `series title publisher imprint writer artist` (penciller, inker, colori
 
 Text fields match case-insensitively as substrings; `year number volume` match exactly. Results sort by publisher, series, volume, number (natural order), path.
 
+**Exact matches:** `field:=value` or `field:="quoted value"` matches the whole value, case-insensitively (SQL `lower(column) = lower(value)`; for `artist`, any of its columns), not a substring: `publisher:=Image` finds Image but not Image Comics. `field:=""` matches issues with no value (NULL or empty): `publisher:=""` finds issues without a publisher. For `year volume number` it's the same as without `=`. `read:=` and `missing:=` are read as `read:` and `missing:`.
+
 ## Clarifications (resolved while building)
 
 - Hidden entries, `_longbox*` and `Scripts/` are skipped at **any depth** of a content root.

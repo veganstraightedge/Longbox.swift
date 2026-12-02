@@ -18,14 +18,16 @@ extension Longbox.Library {
     guard configuration.organize else { throw LongboxError.organizingIsOff }
     let issues = try index.issues()
     let firstYears = Self.firstYears(of: issues)
+    let learning = Longbox.PublisherLearning(issues: issues, configuration: configuration)
     var taken: Set<String> = []
     var moves: [Longbox.OrganizerMove] = []
 
     for issue in Longbox.Index.sorted(issues) {
-      let key = Self.seriesKey(issue)
+      let firstYear = firstYears[Self.seriesKey(issue)] ?? nil
+      var placed = issue
+      placed.publisher = learning.publisher(for: issue, firstYear: firstYear)
       guard
-        let destination = Longbox.Organizer.destination(
-          of: issue, configuration: configuration, firstYear: firstYears[key] ?? nil),
+        let destination = Longbox.Organizer.destination(of: placed, configuration: configuration, firstYear: firstYear),
         let destinationRoot = destination.root, let destinationPath = destination.path,
         destinationRoot != issue.root || destinationPath != issue.path
       else { continue }

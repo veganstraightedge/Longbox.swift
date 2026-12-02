@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Organizing learns publishers**, as `auto_publishers.rb` and `publishers.rb` did (`PublisherLearning`): an issue with no trusted publisher goes to the publisher whose folder already holds its series folder (in any case), else to a known publisher or alias found as a whole word in its file name. An unknown `[Bracket]` in a file name doesn't make a new publisher.
 - **Moves tidy up after themselves**: organizing, cleaning and pending moves remove the folders they leave empty (keeping `Inbox/` and `Publishers/`), and point the Lists, favorites and progress that stored the old root and path at the new ones (`Library.updateStoredPaths(from:to:)`).
 
 ### Changed

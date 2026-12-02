@@ -25,4 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Longbox.Slug`**: the file names of Lists, smart lists and progress files: accents dropped, lowercase, hyphenated, `untitled` when empty, numbered on a clash.
 - **`Index.resolve(_:)`**: the issue a reference points at: by a metadata id, then by fingerprint and size, then by root and path, preferring the same path among several matches.
 - **`Longbox.ReadingList`**: Lists, ordered lists of issue references in `_longbox/lists/<slug>.yml`. The library makes, finds (by name or slug), saves and deletes them; items can be added, moved and removed.
+- **`Longbox.SmartList`**: saved searches in `_longbox/smart-lists/<slug>.yml`, and `Library.search(_:in:)`, which answers `read:` from the library's progress.
+- **`Longbox.ProgressEntry`**: reading progress per issue in `_longbox/progress/<series-slug>.yml`: the last page viewed, the page count, and whether it's read (on reaching the last page, or when marked).
+- **Favorites** in `_longbox/favorites.yml`: `Library.favorites()`, `isFavorite(_:)` and `setFavorite(_:_:)`.
+- **`IssueReference.matches(_:)`**: whether a reference points at an issue.
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

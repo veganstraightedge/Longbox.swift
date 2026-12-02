@@ -49,6 +49,7 @@ longbox smart-lists [new NAME QUERY… | show NAME | delete NAME]
 longbox favorites [add|remove FILE…]
 longbox edit FILE… --set Element=Value…
 longbox metadata fetch|apply FILE… [--match ID] [--offline]
+longbox sources [list | add NAME FOLDER | search NAME QUERY… | download NAME ITEM…]
 longbox organize [--dry-run]
 longbox import FILE… [--move]
 longbox clean [--dry-run]

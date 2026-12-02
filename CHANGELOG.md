@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`doctor` works from the index alone**, so it runs with content roots offline; `doctor --deep` (`Library.doctor(index:deep:)`) also opens archives to find unreadable ones.
 - **Edits keep what ComicInfo.xml already has**: `ComicInfoWriter` now edits the XML in place with AEXML, so elements Longbox doesn't model (such as `Tags`) survive; a changed element keeps its place, a new one goes at the end, an emptied one is removed. Any element name can be written. `ComicInfoWriter.applying(_:toXML:)` replaces `applying(_:to:)`.
 - **`tags` in the index keeps the `@`**, space-separated (`@Adult @Favorite`), as the library format now says.
 

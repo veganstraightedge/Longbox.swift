@@ -10,7 +10,9 @@ extension Longbox {
     public var duplicates: [[IssueDetails]] = []
     /// Issues with no `ComicInfo.xml`, whose details come from their names.
     public var missingMetadata: [IssueDetails] = []
-    /// Issues whose archives can't be opened.
+    /// Whether archives were opened, to look for unreadable ones.
+    public var isDeep = false
+    /// Issues whose archives can't be opened, when the check was deep.
     public var unreadable: [IssueDetails] = []
     /// Issues that aren't `.cbz` files.
     public var notCBZ: [IssueDetails] = []

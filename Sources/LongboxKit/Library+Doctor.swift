@@ -9,9 +9,11 @@ import Foundation
 extension Longbox.Library {
   /// Finds duplicates, issues missing metadata, unreadable archives and files that aren't `.cbz`.
   ///
-  /// Archives are opened only in reachable content roots; the rest come from the index.
-  public func doctor(index: Longbox.Index) throws -> Longbox.DoctorReport {
+  /// Everything comes from the index, so it works with content roots offline. With `deep`, archives
+  /// in reachable content roots are opened too, to find unreadable ones.
+  public func doctor(index: Longbox.Index, deep: Bool = false) throws -> Longbox.DoctorReport {
     var report = Longbox.DoctorReport()
+    report.isDeep = deep
     let issues = Longbox.Index.sorted(try index.issues())
 
     let groups = Dictionary(grouping: issues) { "\($0.fingerprint):\($0.size)" }
@@ -21,6 +23,7 @@ extension Longbox.Library {
     report.missingMetadata = issues.filter { $0.metadataSource == .filename }
     report.notCBZ = issues.filter { $0.format != "cbz" }
 
+    guard deep else { return report }
     var reachable: [String: Bool] = [:]
     for root in configuration.contentRoots {
       reachable[root.id] = isReachable(root)

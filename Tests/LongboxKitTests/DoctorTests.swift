@@ -6,7 +6,7 @@ import Testing
 @Suite struct DoctorTests {
   @Test func findsProblems() throws {
     let scanned = try ScannedLibrary()
-    let report = try scanned.library.doctor(index: scanned.index)
+    let report = try scanned.library.doctor(index: scanned.index, deep: true)
 
     #expect(
       report.duplicates.map { $0.map(\.path) } == [
@@ -22,12 +22,21 @@ import Testing
     #expect(report.unreachableRoots.isEmpty)
   }
 
+  @Test func worksFromTheIndexAloneUnlessDeep() throws {
+    let scanned = try ScannedLibrary()
+    let report = try scanned.library.doctor(index: scanned.index)
+    #expect(report.unreadable.isEmpty)
+    #expect(report.duplicates.count == 1)
+    #expect(report.missingMetadata.count == 3)
+    #expect(!report.isDeep)
+  }
+
   @Test func skipsOpeningArchivesInUnreachableRoots() throws {
     var scanned = try ScannedLibrary()
     scanned.library.configuration.contentRoots = [
       Longbox.ContentRoot(id: "main", path: "/Volumes/Not Plugged In/Longbox")
     ]
-    let report = try scanned.library.doctor(index: scanned.index)
+    let report = try scanned.library.doctor(index: scanned.index, deep: true)
     #expect(report.unreadable.isEmpty)
     #expect(report.unreachableRoots == ["main"])
     #expect(report.duplicates.count == 1)

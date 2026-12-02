@@ -12,7 +12,7 @@ struct ListsCommand: ParsableCommand {
     abstract: "Show the library's Lists, or change one.",
     subcommands: [
       ListsNewCommand.self, ListsShowCommand.self, ListsAddCommand.self, ListsRemoveCommand.self,
-      ListsMoveCommand.self, ListsDeleteCommand.self,
+      ListsMoveCommand.self, ListsDeleteCommand.self, ListsImportCommand.self, ListsExportCommand.self,
     ]
   )
 

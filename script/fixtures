@@ -177,6 +177,36 @@ make_cbz(
 )
 puts "Built #{SOURCE}"
 
+# A library of the Lightning Saga's issues, as the longbox gem's lightning fixture library has them,
+# for importing and exporting ComicRack reading lists (.cbl).
+LIGHTNING = File.join(ROOT, 'Tests/LongboxKitTests/Fixtures/lightning')
+FileUtils.rm_rf(LIGHTNING)
+FileUtils.mkdir_p(LIGHTNING)
+File.write(File.join(LIGHTNING, '_longbox.yml'), <<~YAML)
+  ---
+  version: 1
+  id: 5d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d
+  publishers:
+  - DC Comics
+YAML
+[
+  ['Justice League of America', 2, 2006, 8, 2007,
+   'https://comicvine.gamespot.com/justice-league-of-america-8-the-lightning-saga-chapter-one/4000-108582/'],
+  ['Justice Society of America', 1, 1992, 5, 1992, nil],
+  ['Justice Society of America', 3, 2007, 5, 2007, nil]
+].each do |series, volume, started, number, year, web|
+  info = { 'Series' => series, 'Number' => number.to_s, 'Volume' => volume.to_s, 'Year' => year.to_s,
+           'Publisher' => 'DC Comics' }
+  info['Web'] = web if web
+  name = format('%s v%02d', series, volume)
+  make_cbz(
+    File.join(LIGHTNING, "Publishers/DC Comics/#{name} (#{started})/#{name} #{format('%03d', number)} (#{year}).cbz"),
+    pages: { "page_#{series.downcase.tr(' ', '_')}_#{volume}.png" => ONE_PIXEL_PNG },
+    info: info
+  )
+end
+puts "Built #{LIGHTNING}"
+
 # The server tests get their own copy of the library and comics.
 SERVER = File.join(ROOT, 'Tests/LongboxServerTests/Fixtures')
 FileUtils.rm_rf(SERVER)

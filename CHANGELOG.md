@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **ComicRack reading lists (`.cbl`)**, as the longbox gem has them (`Longbox.ComicRackList`). Importing makes a List, finding each book by a `Database` id (`cv`, `gcd`, `metron`), or else by series (in any case) and number (ignoring leading zeros), preferring the same cover year, then the same volume or series start year; a book it can't find is kept as a missing reference with its ids and "Series #Number (Year)" as its path, and reported. Exporting writes each issue it can find with its series, number, series start year as `Volume`, cover year and database ids, leaving out and counting missing items.
+- **`longbox lists import FILE.cbl [--name NAME]`** and **`longbox lists export NAME FILE.cbl`**.
+
 ## [0.5.0] - 2026-12-02
 
 ### Added

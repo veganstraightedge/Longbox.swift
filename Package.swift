@@ -77,6 +77,7 @@ let package = Package(
       name: "LongboxKitTests",
       dependencies: [
         "LongboxKit",
+        .product(name: "AEXML", package: "AEXML"),
         .product(name: "ComicBook", package: "ComicBook.swift"),
         .product(name: "ComicInfo", package: "ComicInfo.swift"),
         .product(name: "Yams", package: "Yams"),

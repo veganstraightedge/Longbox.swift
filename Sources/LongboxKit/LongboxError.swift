@@ -51,6 +51,8 @@ public enum LongboxError: Error, Equatable, LocalizedError {
   case sourceExists(String)
   /// An OPDS source URL that isn't http or https.
   case invalidSourceURL(String)
+  /// A file that isn't a ComicRack reading list.
+  case notAComicRackList(String)
 
   public var errorDescription: String? {
     switch self {
@@ -76,6 +78,7 @@ public enum LongboxError: Error, Equatable, LocalizedError {
     case .noSuchSource(let name): "No source named \(name)"
     case .sourceExists(let name): "A source named \(name) is already registered"
     case .invalidSourceURL(let url): "An OPDS source's URL is http or https: \(url)"
+    case .notAComicRackList(let path): "\(path) is not a ComicRack reading list"
     }
   }
 }

@@ -59,7 +59,7 @@ longbox init [PATH]
 longbox scan [--no-covers]
 longbox search QUERY…
 longbox publishers | series | issues [QUERY…]
-longbox lists [new NAME | show NAME | add NAME FILE… | remove NAME INDEX | move NAME FROM TO | delete NAME]
+longbox lists [new NAME | show NAME | add NAME FILE… | remove NAME INDEX | move NAME FROM TO | delete NAME | import FILE.cbl [--name NAME] | export NAME FILE.cbl]
 longbox smart-lists [new NAME QUERY… | show NAME | delete NAME]
 longbox favorites [add|remove FILE…]
 longbox edit FILE… --set Element=Value…

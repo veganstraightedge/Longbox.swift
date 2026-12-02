@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
 - **`Longbox.PendingChange`**: edits and moves queued in `_longbox/pending/<uuid>.yml`. `Library.queueEdit(of:changes:index:)` merges into an edit already queued for the issue, and shows the changes in the index straight away; `queueMove(of:to:)` replaces the destination of a move already queued.

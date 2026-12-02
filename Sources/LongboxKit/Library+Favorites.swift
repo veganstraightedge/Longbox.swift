@@ -22,6 +22,11 @@ extension Longbox.Library {
   public func setFavorite(_ issue: Longbox.IssueDetails, _ isFavorite: Bool) throws {
     var items = try favorites().filter { !$0.matches(issue) }
     if isFavorite { items.append(issue.reference) }
+    try writeFavorites(items)
+  }
+
+  /// Writes `items` as the favorites.
+  func writeFavorites(_ items: [Longbox.IssueReference]) throws {
     let yaml = try YAMLNodes.serialized(YAMLNodes.mapping([("items", Node(items.map(\.node)))]))
     try favoritesFile.write(yaml, slug: "favorites")
   }

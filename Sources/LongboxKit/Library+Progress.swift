@@ -68,7 +68,12 @@ extension Longbox.Library {
     } else {
       entries.append(entry)
     }
+    try writeProgressEntries(entries, series: issue.series)
+  }
+
+  /// Writes `entries` as the progress of the series named `series`.
+  func writeProgressEntries(_ entries: [Longbox.ProgressEntry], series: String?) throws {
     let yaml = try YAMLNodes.serialized(YAMLNodes.mapping([("issues", Node(entries.map(\.node)))]))
-    try progressFiles.write(yaml, slug: Self.progressSlug(series: issue.series))
+    try progressFiles.write(yaml, slug: Self.progressSlug(series: series))
   }
 }

@@ -5,8 +5,6 @@
 - Cover thumbnails (`covers/<fingerprint>.jpg` beside the index).
 - A CLI way to queue metadata edits (`longbox pending` only lists and applies them; edits are queued through `Library.queueEdit`).
 - Smart lists and favorites in the CLI (the library has them; the spec's CLI doesn't list commands for them).
-- After `organize` moves files out of folders, remove the folders left empty.
-- Refresh the paths in Lists, favorites and progress after organizing (they still resolve by fingerprint, but keep the old path).
 
 ## Decisions to review
 
@@ -16,7 +14,7 @@
 - `content_roots` is only written when set (or migrated); a library that has never set it keeps relying on the default.
 - A content root is reachable when its folder exists. Volume UUIDs and security-scoped bookmarks are left to the app.
 - The full-text index is kept in step with `issues` by SQLite triggers (`issues_after_insert`, `…_delete`, `…_update`), which the spec's schema doesn't list.
-- Bare search text is an FTS5 phrase with a prefix match on its last word (`"fall in lo"*`), so `sag` finds Saga. Text fields use `LIKE` (case-insensitive for ASCII only, as SQLite's `LIKE` is), with `%` and `_` escaped.
+- Each bare search word is its own FTS5 prefix term (all must match), so `sag` finds Saga. A quoted bare phrase (`"fall in lo"`) stays one phrase, with a prefix match on its last word. Text fields use `LIKE` (case-insensitive for ASCII only, as SQLite's `LIKE` is), with `%` and `_` escaped.
 - A query word is a field term when the text before its first colon is ASCII letters; an unknown field is an error (per the format's clarifications), and a colon after anything else (`12:30`) is text. `read:` takes only yes/no and `missing:` only metadata.
 - Search results with no publisher (or series, volume, number) sort first, as an empty string.
 - Issue details fall back per field: ComicInfo.xml, then the file name, then the folders. The file name is read as `cleaner.parse(cleaner.clean(name))` with the library's rules, so raw Inbox names parse too, and its series comes back in natural form (`The Sandman`). The series from a series folder is taken literally, as the spec says (`Sandman, The`), not naturalized.
@@ -36,3 +34,5 @@
 - `clean` renames only within `Inbox/` of the inbox root, at any depth; names that would clash are all left alone and reported (`issues.rb` renamed regardless).
 - `doctor` "unreadable" means ComicBook can't list the archive's pages; it opens every archive in reachable roots.
 - Sync: a file is copied when missing at the destination, or when size or modification time (to the millisecond) differ; its modification time is copied too. The destination's `_longbox.yml` is the source's with `content_roots` rewritten (`.` for the metadata root, the root id for the others). `last_synced` is stamped before copying, so the copy carries it. The metadata root is copied whole (except hidden files); other roots skip their `_longbox-content.yml` and `_longbox-backup/`. A destination inside the library is refused.
+- Stored paths are updated only where a reference's root and path were exactly the moved issue's (not by metadata id, which a duplicate can share). They're updated after each move, rereading every List; batch them if organizing a big library turns out slow.
+- A folder counts as left empty when it holds nothing but hidden files (such as `.DS_Store`), which are removed with it.

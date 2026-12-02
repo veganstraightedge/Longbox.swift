@@ -45,7 +45,8 @@ extension Longbox.Library {
     return moves
   }
 
-  /// Moves the file of `issue` to `path` in content root `root`, and updates `index`.
+  /// Moves the file of `issue` to `path` in content root `root`, updates `index` and the paths stored
+  /// in Lists, favorites and progress, and removes the folders the move left empty.
   func move(_ issue: Longbox.IssueDetails, toRoot root: String, path: String, index: Longbox.Index) throws {
     let source = try url(of: issue)
     let destination = url(of: try contentRoot(id: root)).appending(path: path)
@@ -61,6 +62,8 @@ extension Longbox.Library {
     moved.modified = values.contentModificationDate?.timeIntervalSince1970 ?? issue.modified
     try index.remove(root: issue.root, path: issue.path)
     try index.save(moved)
+    removeFoldersLeftEmpty(from: source.deletingLastPathComponent(), in: url(of: try contentRoot(id: issue.root)))
+    try updateStoredPaths(from: issue, to: moved)
   }
 
   // MARK: - Private

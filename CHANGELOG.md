@@ -11,4 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Package scaffold**: the `LongboxKit` library and the `longbox` command-line tool, with `longbox version`.
 - **`Longbox.Configuration`**: a library's `_longbox.yml`. It reads the scripts' keys and the new ones (`id`, `name`, `organize`, `filename_template`, `content_roots`, `inbox_root`, `publishers_root`), each with its default, keeps keys it doesn't know, writes times as quoted ISO 8601 UTC strings, and turns an old `sync_destination` into an `archive` content root holding `Publishers/`.
+- **`Longbox.Library`**: opens a library folder, or makes one as `init.rb` did (`_longbox.yml`, `Inbox/`, `Publishers/`, publishers learned from existing folders), and saves its settings, restamping `updated` and giving it an `id`. It finds each content root's folder and says whether it's reachable now.
+- **`Longbox.ContentRootMarker`**: `refreshMarkersAndBackups()` writes `_longbox-content.yml` into each reachable content root that isn't the metadata root, and refreshes the copy of `_longbox.yml` and `_longbox/` in its `_longbox-backup/`.
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

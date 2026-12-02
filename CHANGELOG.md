@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Cover thumbnails**: a scan makes `covers/<fingerprint>.jpg` beside the index for each comic without one (longest side 600 px, from its first page, through ComicBook.swift's `coverThumbnail()`); `Index.coverURL(fingerprint:)` finds it. `longbox scan --no-covers` skips them, and a later scan makes the missing ones. Needs ComicBook.swift 0.10.0, which also counts pages without extracting and reads EPUB.
+
 - **`longbox` commands**: `smart-lists [new NAME QUERY… | show NAME | delete NAME]`, `favorites [add|remove FILE…]`, and `edit FILE… --set Element=Value`, which shows the edits in the index at once, writes them into files whose content root is reachable, and queues the rest.
 - **Comic book sources** through ComicBookSource.swift: `Library.addSource(_:)`, `sourceRegistrations()` and `source(named:)` read and write `_longbox/sources.yml` (`sources: [{name, kind: folder, root}]`), and `download(itemIDs:from:index:)` downloads into a temporary folder, then imports into `Inbox/`. `longbox sources [list | add NAME FOLDER | search NAME QUERY… | download NAME ITEM…]`; `download` organizes afterwards.
 - **`longbox metadata fetch|apply FILE… [--match ID] [--offline]`**: `fetch` asks the online databases, keeps their answers in the shared cache, and lists the matches; `apply` fills the blanks of each issue's ComicInfo.xml from a match (the best, unless `--match`), writing it now when its root is reachable and queueing it otherwise.

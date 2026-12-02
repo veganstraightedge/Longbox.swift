@@ -29,11 +29,20 @@ extension Longbox {
 
     let database: SQLiteDatabase
 
+    /// The folder of cover thumbnails beside the index: `covers/<fingerprint>.jpg`.
+    public let coversFolder: URL
+
+    /// The cover thumbnail of the file with `fingerprint`, which may not have been made yet.
+    public func coverURL(fingerprint: String) -> URL {
+      coversFolder.appending(path: "\(fingerprint).jpg")
+    }
+
     /// Opens the index at `url`, making it, and its folder, if it isn't there.
     public init(at url: URL) throws {
       try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
       database = try SQLiteDatabase(path: url.path)
+      coversFolder = url.deletingLastPathComponent().appending(path: "covers")
       try database.execute(Self.schema)
     }
 

@@ -3,6 +3,7 @@
 // LongboxKit
 //
 
+import ComicBook
 import Foundation
 
 extension Longbox.Library {
@@ -12,8 +13,12 @@ extension Longbox.Library {
   /// reachable root are removed; rows of unreachable roots are left alone, so the library can still
   /// be browsed and searched. Reachable roots other than the metadata root get their marker and
   /// backup refreshed.
+  ///
+  /// With `covers`, each comic without a cover thumbnail beside the index gets one:
+  /// `covers/<fingerprint>.jpg`, its longest side 600 px, from its first page. A comic whose cover
+  /// can't be read gets none.
   @discardableResult
-  public func scan(into index: Longbox.Index) throws -> Longbox.ScanReport {
+  public func scan(into index: Longbox.Index, covers: Bool = true) throws -> Longbox.ScanReport {
     var report = Longbox.ScanReport()
     let cleaner = configuration.filenameCleaner
     try refreshMarkersAndBackups()
@@ -29,13 +34,18 @@ extension Longbox.Library {
         let existing = known.removeValue(forKey: path)
         let values = try file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
         let modified = values.contentModificationDate?.timeIntervalSince1970 ?? 0
+        var fingerprint = existing?.fingerprint
         if let existing, existing.size == values.fileSize, existing.modified == modified {
           report.unchanged += 1
-          continue
+        } else {
+          let details = try Longbox.IssueDetails.read(file, root: root.id, path: path, cleaner: cleaner)
+          try index.save(details)
+          fingerprint = details.fingerprint
+          if existing == nil { report.added += 1 } else { report.updated += 1 }
         }
-
-        try index.save(Longbox.IssueDetails.read(file, root: root.id, path: path, cleaner: cleaner))
-        if existing == nil { report.added += 1 } else { report.updated += 1 }
+        if covers, let fingerprint, try Self.makeCover(of: file, at: index.coverURL(fingerprint: fingerprint)) {
+          report.covers += 1
+        }
       }
 
       for path in known.keys {
@@ -45,6 +55,16 @@ extension Longbox.Library {
       try index.recordScan(of: root, at: Date())
     }
     return report
+  }
+
+  /// Writes the cover thumbnail of `file` to `cover` unless it's there; whether one was made.
+  private static func makeCover(of file: URL, at cover: URL) throws -> Bool {
+    guard !FileManager.default.fileExists(atPath: cover.path),
+      let thumbnail = try? ComicBook(path: file.path).coverThumbnail()
+    else { return false }
+    try FileManager.default.createDirectory(at: cover.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try thumbnail.write(to: cover, options: .atomic)
+    return true
   }
 
   /// The comic files in a content root, with their `/`-separated paths in it.

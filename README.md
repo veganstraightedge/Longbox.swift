@@ -41,7 +41,7 @@ try library.save(&list)
 
 ```sh
 longbox init [PATH]
-longbox scan
+longbox scan [--no-covers]
 longbox search QUERY…
 longbox publishers | series | issues [QUERY…]
 longbox lists [new NAME | show NAME | add NAME FILE… | remove NAME INDEX | move NAME FROM TO | delete NAME]

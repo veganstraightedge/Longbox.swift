@@ -103,7 +103,7 @@ extension Longbox {
       )
       if let info { details.fill(from: info) }
       details.fillBlanks(fromPath: path, cleaner: cleaner)
-      if details.pageCount == nil, let pages = try? comic?.pages() { details.pageCount = pages.count }
+      if details.pageCount == nil, let pageCount = try? comic?.pageCount() { details.pageCount = pageCount }
       return details
     }
 

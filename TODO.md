@@ -2,7 +2,7 @@
 
 ## TODO
 
-- Cover thumbnails (`covers/<fingerprint>.jpg` beside the index), once ComicBook.swift releases its thumbnail API.
+- `longbox serve` (OPDS) is left out of the Swift CLI for now.
 
 ## Decisions to review
 
@@ -39,3 +39,4 @@
 - Metadata: `fetch` fetches full details for each online source's best match only (`--limit N` for more), since ComicInfoLocal matches only kept issue details, not kept searches. Match ids are ComicInfoLocal's (`metron-31660`). `apply` without `--offline` fetches first, then takes `--match` or the best kept match. The query is the issue's series, number, volume, year and publisher. The online path (`fetch` against the live APIs) has no tests, as tests don't use the network; the cache path is tested with ComicInfoLocal's recorded `raw/` fixtures.
 - Credentials file keys are `metron_token` and `comic_vine_api_key`; the file is refused when any group or other permission bit is set. The CLI user agent is `Longbox/<version>`.
 - Sources: only `kind: folder` exists so far; other kinds in `sources.yml` are skipped. A relative `root` is relative to the metadata root; `longbox sources add` stores an absolute path. Source names are matched in any case and must be unique. `sources download` takes item ids as `sources search` prints them and builds the item from its id (enough for a folder source). Downloads are imported with `move`, then organized when `organize` is on. `sources add` is a CLI addition not in the coordinator's list.
+- Covers are made during scan for every comic (new, changed or unchanged) whose `covers/<fingerprint>.jpg` is missing; a comic whose cover can't be read gets none and is tried again on the next scan. Covers of files gone from the library aren't removed.

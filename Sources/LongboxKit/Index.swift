@@ -37,12 +37,22 @@ extension Longbox {
       coversFolder.appending(path: "\(fingerprint).jpg")
     }
 
+    /// The folder of cover thumbnails beside the index at `indexURL`, without opening it.
+    public static func coversFolder(indexURL: URL) -> URL {
+      indexURL.deletingLastPathComponent().appending(path: "covers")
+    }
+
+    /// The cover thumbnail of the file with `fingerprint`, beside the index at `indexURL`, without opening it.
+    public static func coverURL(fingerprint: String, indexURL: URL) -> URL {
+      coversFolder(indexURL: indexURL).appending(path: "\(fingerprint).jpg")
+    }
+
     /// Opens the index at `url`, making it, and its folder, if it isn't there.
     public init(at url: URL) throws {
       try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
       database = try SQLiteDatabase(path: url.path)
-      coversFolder = url.deletingLastPathComponent().appending(path: "covers")
+      coversFolder = Self.coversFolder(indexURL: url)
       try database.execute(Self.schema)
     }
 

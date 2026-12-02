@@ -16,6 +16,13 @@ import Testing
     #expect(CGImageSourceGetType(source) as String? == "public.jpeg")
   }
 
+  @Test func namesACoverWithoutOpeningTheIndex() {
+    let indexURL = URL(filePath: "/data/longbox/abc/index.sqlite3")
+    #expect(
+      Longbox.Index.coverURL(fingerprint: "ab12", indexURL: indexURL).path == "/data/longbox/abc/covers/ab12.jpg")
+    #expect(Longbox.Index.coversFolder(indexURL: indexURL).path == "/data/longbox/abc/covers")
+  }
+
   @Test func makesNoneForAnUnreadableComic() throws {
     let scanned = try ScannedLibrary()
     let broken = try scanned.issue("Inbox/broken.cbz")

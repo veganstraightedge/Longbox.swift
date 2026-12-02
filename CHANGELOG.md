@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`Index.coverURL(fingerprint:indexURL:)`** and **`Index.coversFolder(indexURL:)`**: where a cover thumbnail is, without opening the index.
 - **`Library.issue(fingerprint:index:)`** and **`Index.issues(fingerprint:)`**: of the files that share a fingerprint, the first by root and path that can be reached.
 
 ### Fixed

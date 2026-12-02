@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`Index.coverURL(fingerprint:indexURL:)`** and **`Index.coversFolder(indexURL:)`**: where a cover thumbnail is, without opening the index.
+- **`Library.inProgressIssues(in:)`**: issues left past their first page and not read, most recently read first, from one pass over the progress files.
 - **Exact search matches**: `field:=value` or `field:="quoted value"` matches the whole value, in any case (`publisher:=Image` finds Image, not Image Comics), and `field:=""` matches issues without one (`SearchTerm.exactField`). Documented in `doc/library-format.md`.
 - **`Library.issue(fingerprint:index:)`** and **`Index.issues(fingerprint:)`**: of the files that share a fingerprint, the first by root and path that can be reached.
 

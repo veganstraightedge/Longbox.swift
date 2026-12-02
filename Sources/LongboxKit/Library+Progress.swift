@@ -39,13 +39,29 @@ extension Longbox.Library {
   /// The row ids in `index` of every issue that has been read.
   public func readIssueIDs(in index: Longbox.Index) throws -> Set<Int64> {
     var ids: Set<Int64> = []
-    for slug in try progressFiles.slugs() {
-      guard let yaml = try progressFiles.text(slug: slug) else { continue }
-      for entry in try Self.entries(inYAML: yaml) where entry.read {
-        if let id = try index.resolve(entry.reference)?.id { ids.insert(id) }
-      }
+    for entry in try allProgressEntries() where entry.read {
+      if let id = try index.resolve(entry.reference)?.id { ids.insert(id) }
     }
     return ids
+  }
+
+  /// The issues in progress: left past their first page and not read, most recently read first.
+  public func inProgressIssues(in index: Longbox.Index) throws -> [Longbox.IssueDetails] {
+    let entries = try allProgressEntries()
+      .filter { $0.page > 1 && !$0.read }
+      .sorted { ($0.updated ?? .distantPast) > ($1.updated ?? .distantPast) }
+    var seen: Set<Int64> = []
+    return try entries.compactMap { entry in
+      guard let issue = try index.resolve(entry.reference), seen.insert(issue.id ?? -1).inserted else { return nil }
+      return issue
+    }
+  }
+
+  /// Every progress entry, of every series.
+  private func allProgressEntries() throws -> [Longbox.ProgressEntry] {
+    try progressFiles.slugs().flatMap { slug in
+      try progressFiles.text(slug: slug).map(Self.entries(inYAML:)) ?? []
+    }
   }
 
   // MARK: - Private

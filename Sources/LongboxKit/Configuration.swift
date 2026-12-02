@@ -154,7 +154,8 @@ extension Longbox {
       set { setTime(newValue, for: "last_synced") }
     }
 
-    /// The scripts' sync destination, which reading the file turns into ``contentRoots``.
+    /// The scripts' sync destination, which `sync.rb` still reads; when there are no
+    /// ``contentRoots``, it becomes the `archive` root in memory, and it's never removed.
     public var syncDestination: String? {
       get { YAMLNodes.text(mapping["sync_destination"]) }
       set { setString(newValue, for: "sync_destination") }
@@ -183,7 +184,6 @@ extension Longbox {
       ]
       inboxRoot = Self.mainRootID
       publishersRoot = Self.archiveRootID
-      syncDestination = nil
     }
 
     private mutating func setString(_ value: String?, for key: String) {

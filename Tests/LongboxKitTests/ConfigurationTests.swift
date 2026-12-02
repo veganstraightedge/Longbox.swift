@@ -71,8 +71,9 @@ import Testing
       ])
     #expect(configuration.inboxRoot == "main")
     #expect(configuration.publishersRoot == "archive")
-    #expect(configuration.syncDestination == nil)
-    #expect(try !configuration.yaml().contains("sync_destination"))
+    // sync.rb still reads it, so it's never removed.
+    #expect(configuration.syncDestination == "/Volumes/O1/Longbox")
+    #expect(try Longbox.Configuration(yaml: configuration.yaml()).syncDestination == "/Volumes/O1/Longbox")
   }
 
   @Test func keepsUnknownKeys() throws {

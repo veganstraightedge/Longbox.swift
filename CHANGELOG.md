@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`sync_destination` is never removed** from `_longbox.yml`: the scripts' `sync.rb` still reads it. Turning it into content roots happens in memory only, and the migrated keys are written only when a setting is changed.
+- **A library with no `id` gets a derived one**: the first 32 hex characters of the SHA-256 of its metadata root's path, as a lowercase UUID (`Library.derivedID(for:)`), so its index stays in one place before the id is ever written. Opening, scanning, searching and reading never write `_longbox.yml`; `save()` writes the derived id on the first write. `init` uses the derived id too.
 - **`doctor` works from the index alone**, so it runs with content roots offline; `doctor --deep` (`Library.doctor(index:deep:)`) also opens archives to find unreadable ones.
 - **Edits keep what ComicInfo.xml already has**: `ComicInfoWriter` now edits the XML in place with AEXML, so elements Longbox doesn't model (such as `Tags`) survive; a changed element keeps its place, a new one goes at the end, an emptied one is removed. Any element name can be written. `ComicInfoWriter.applying(_:toXML:)` replaces `applying(_:to:)`.
 - **`tags` in the index keeps the `@`**, space-separated (`@Adult @Favorite`), as the library format now says.

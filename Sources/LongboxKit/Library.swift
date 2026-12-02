@@ -3,6 +3,7 @@
 // LongboxKit
 //
 
+import CryptoKit
 import Foundation
 
 extension Longbox {
@@ -29,6 +30,8 @@ extension Longbox {
 
     /// Opens the library whose metadata root is `folder`.
     ///
+    /// Opening never writes `_longbox.yml`: nothing but ``save()`` does.
+    ///
     /// - Throws: ``LongboxError/notALibrary(_:)`` when the folder has no `_longbox.yml`.
     public init(at folder: URL) throws {
       metadataRoot = folder.standardizedFileURL
@@ -37,7 +40,15 @@ extension Longbox {
         throw LongboxError.notALibrary(metadataRoot.path)
       }
       configuration = try Configuration(yaml: String(contentsOf: file, encoding: .utf8))
-      if configuration.id == nil { configuration.id = UUID().uuidString.lowercased() }
+    }
+
+    /// The id of a library with none in its `_longbox.yml`: the first 32 hex characters of the
+    /// SHA-256 of its metadata root's absolute, standardized path, as a lowercase UUID.
+    public static func derivedID(for metadataRoot: URL) -> String {
+      let path = metadataRoot.standardizedFileURL.path
+      let hex = SHA256.hash(data: Data(path.utf8)).map { String(format: "%02x", $0) }.joined()
+      let digits = Array(hex.prefix(32))
+      return [0..<8, 8..<12, 12..<16, 16..<20, 20..<32].map { String(digits[$0]) }.joined(separator: "-")
     }
 
     /// Makes a new library in `folder`, as `init.rb` did: `_longbox.yml`, `Inbox/` and `Publishers/`.
@@ -60,7 +71,7 @@ extension Longbox {
       var configuration = Configuration()
       configuration.version = 1
       configuration.created = Date()
-      configuration.id = UUID().uuidString.lowercased()
+      configuration.id = derivedID(for: root)
       configuration.publishers = try FolderListing.folderNames(in: publishersFolder)
       configuration.publisherAliases = [:]
       configuration.tags = []
@@ -70,7 +81,7 @@ extension Longbox {
     }
 
     /// The library's identity, a lowercase UUID.
-    public var id: String { configuration.id ?? "" }
+    public var id: String { configuration.id ?? Self.derivedID(for: metadataRoot) }
 
     /// The library's name: its `name` setting, or else its metadata root folder's name.
     public var name: String { configuration.name ?? metadataRoot.lastPathComponent }
@@ -86,6 +97,7 @@ extension Longbox {
       configuration.version = configuration.version
       configuration.updated = Date()
       if configuration.created == nil { configuration.created = configuration.updated }
+      if configuration.id == nil { configuration.id = id }
       try Self.write(configuration, to: metadataRoot)
     }
 

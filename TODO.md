@@ -3,7 +3,6 @@
 ## TODO
 
 - OPDS server: more facets (format, publisher) and per-issue entry documents, as the Ruby side plans too.
-- Remove cover thumbnails of files that are gone from the library.
 
 ## Decisions to review
 

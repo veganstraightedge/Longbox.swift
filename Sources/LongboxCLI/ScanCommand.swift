@@ -22,7 +22,7 @@ struct ScanCommand: ParsableCommand {
     let report = try library.scan(into: options.index(of: library), covers: !noCovers)
     print(
       "Added \(report.added), updated \(report.updated), removed \(report.removed), unchanged \(report.unchanged), "
-        + "covers \(report.covers)."
+        + "covers \(report.covers) made, \(report.coversRemoved) removed."
     )
     for root in report.unreachableRoots {
       print("Skipped content root \(root): not reachable.")

@@ -130,6 +130,16 @@ extension Longbox {
       return (rows.first?["last_scanned"] as? String).flatMap(Timestamp.date(from:))
     }
 
+    /// Every fingerprint in the index.
+    func fingerprints() throws -> Set<String> {
+      Set(try database.rows("SELECT DISTINCT fingerprint FROM issues").compactMap { $0["fingerprint"] as? String })
+    }
+
+    /// Runs `body` in one transaction, so its writes are committed together.
+    func inTransaction<Result>(_ body: () throws -> Result) throws -> Result {
+      try database.transaction(body)
+    }
+
     // MARK: - Private
 
     /// Adds `added` to an index made before it, filled with each file's modification time.

@@ -7,6 +7,9 @@ import ComicBook
 import Foundation
 
 extension Longbox.Library {
+  /// How many files a scan looks at between commits, progress reports and cancellation checks.
+  public static let scanBatchSize = 200
+
   /// Brings `index` up to date with the comic files in each reachable content root.
   ///
   /// Only files whose size or modification time changed are read again. Rows of files gone from a
@@ -16,55 +19,34 @@ extension Longbox.Library {
   ///
   /// With `covers`, each comic without a cover thumbnail beside the index gets one:
   /// `covers/<fingerprint>.jpg`, its longest side 600 px, from its first page. A comic whose cover
-  /// can't be read gets none.
+  /// can't be read gets none. Thumbnails of files no longer in the index are removed.
   @discardableResult
   public func scan(into index: Longbox.Index, covers: Bool = true) throws -> Longbox.ScanReport {
-    var report = Longbox.ScanReport()
-    let cleaner = configuration.filenameCleaner
-    try refreshMarkersAndBackups()
-
-    for root in configuration.contentRoots {
-      guard isReachable(root) else {
-        report.unreachableRoots.append(root.id)
-        continue
-      }
-
-      var known = Dictionary(uniqueKeysWithValues: try index.issues(root: root.id).map { ($0.path, $0) })
-      for (file, path) in try comicFiles(in: root) {
-        let existing = known.removeValue(forKey: path)
-        let values = try file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
-        let modified = values.contentModificationDate?.timeIntervalSince1970 ?? 0
-        var fingerprint = existing?.fingerprint
-        if let existing, existing.size == values.fileSize, existing.modified == modified {
-          report.unchanged += 1
-        } else {
-          let details = try Longbox.IssueDetails.read(file, root: root.id, path: path, cleaner: cleaner)
-          try index.save(details)
-          fingerprint = details.fingerprint
-          if existing == nil { report.added += 1 } else { report.updated += 1 }
-        }
-        if covers, let fingerprint, try Self.makeCover(of: file, at: index.coverURL(fingerprint: fingerprint)) {
-          report.covers += 1
-        }
-      }
-
-      for path in known.keys {
-        try index.remove(root: root.id, path: path)
-        report.removed += 1
-      }
-      try index.recordScan(of: root, at: Date())
+    var state = try startScan(into: index, covers: covers)
+    while !state.isDone {
+      try index.inTransaction { try scanBatch(&state, size: Self.scanBatchSize, into: index) }
     }
-    return report
+    return try finishScan(state, into: index)
   }
 
-  /// Writes the cover thumbnail of `file` to `cover` unless it's there; whether one was made.
-  private static func makeCover(of file: URL, at cover: URL) throws -> Bool {
-    guard !FileManager.default.fileExists(atPath: cover.path),
-      let thumbnail = try? ComicBook(path: file.path).coverThumbnail()
-    else { return false }
-    try FileManager.default.createDirectory(at: cover.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try thumbnail.write(to: cover, options: .atomic)
-    return true
+  /// Scans as ``scan(into:covers:)`` does, a batch of `batchSize` files at a time, committing each
+  /// batch, reporting `progress` after it, and letting other work run between batches.
+  ///
+  /// When the task is cancelled, it stops after the batch at hand, keeping what it has indexed, and
+  /// throws `CancellationError`; rows of files gone are only removed by a scan that finishes.
+  @discardableResult
+  public func scan(
+    into index: Longbox.Index, covers: Bool = true, batchSize: Int = scanBatchSize,
+    progress: @Sendable (Longbox.ScanProgress) -> Void
+  ) async throws -> Longbox.ScanReport {
+    var state = try startScan(into: index, covers: covers)
+    while !state.isDone {
+      try index.inTransaction { try scanBatch(&state, size: max(batchSize, 1), into: index) }
+      progress(state.progress)
+      try Task.checkCancellation()
+      await Task.yield()
+    }
+    return try finishScan(state, into: index)
   }
 
   /// The comic files in a content root, with their `/`-separated paths in it.
@@ -95,5 +77,95 @@ extension Longbox.Library {
       files.append((file, components.joined(separator: "/")))
     }
     return files.sorted { $0.path < $1.path }
+  }
+
+  // MARK: - Private
+
+  /// Refreshes markers, and lists the files of every reachable root.
+  private func startScan(into index: Longbox.Index, covers: Bool) throws -> Longbox.ScanState {
+    try refreshMarkersAndBackups()
+    var files: [(root: Longbox.ContentRoot, url: URL, path: String)] = []
+    var roots: [Longbox.ContentRoot] = []
+    var unseen: [String: [String: Longbox.IssueDetails]] = [:]
+    var unreachable: [String] = []
+
+    for root in configuration.contentRoots {
+      guard isReachable(root) else {
+        unreachable.append(root.id)
+        continue
+      }
+      roots.append(root)
+      unseen[root.id] = Dictionary(uniqueKeysWithValues: try index.issues(root: root.id).map { ($0.path, $0) })
+      files += try comicFiles(in: root).map { (root, $0.url, $0.path) }
+    }
+
+    var state = Longbox.ScanState(
+      files: files, roots: roots, cleaner: configuration.filenameCleaner, covers: covers, unseen: unseen)
+    state.report.unreachableRoots = unreachable
+    return state
+  }
+
+  /// Looks at the next `size` files.
+  private func scanBatch(_ state: inout Longbox.ScanState, size: Int, into index: Longbox.Index) throws {
+    let end = min(state.next + size, state.files.count)
+    for (root, file, path) in state.files[state.next..<end] {
+      let existing = state.unseen[root.id]?.removeValue(forKey: path)
+      let values = try file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+      let modified = values.contentModificationDate?.timeIntervalSince1970 ?? 0
+      var fingerprint = existing?.fingerprint
+      if let existing, existing.size == values.fileSize, existing.modified == modified {
+        state.report.unchanged += 1
+      } else {
+        let details = try Longbox.IssueDetails.read(file, root: root.id, path: path, cleaner: state.cleaner)
+        try index.save(details)
+        fingerprint = details.fingerprint
+        if existing == nil { state.report.added += 1 } else { state.report.updated += 1 }
+      }
+      if state.covers, let fingerprint, try Self.makeCover(of: file, at: index.coverURL(fingerprint: fingerprint)) {
+        state.report.covers += 1
+      }
+    }
+    state.next = end
+  }
+
+  /// Removes the rows of files gone from the reachable roots, notes the scan, and removes covers
+  /// no row needs.
+  private func finishScan(_ state: Longbox.ScanState, into index: Longbox.Index) throws -> Longbox.ScanReport {
+    var report = state.report
+    try index.inTransaction {
+      for root in state.roots {
+        for path in (state.unseen[root.id] ?? [:]).keys {
+          try index.remove(root: root.id, path: path)
+          report.removed += 1
+        }
+        try index.recordScan(of: root, at: Date())
+      }
+    }
+    report.coversRemoved = try removeUnneededCovers(in: index)
+    return report
+  }
+
+  /// Removes the cover thumbnails of fingerprints no indexed issue has; how many.
+  private func removeUnneededCovers(in index: Longbox.Index) throws -> Int {
+    let folder = index.coversFolder
+    guard FileManager.default.fileExists(atPath: folder.path) else { return 0 }
+    let needed = try index.fingerprints()
+    var removed = 0
+    for name in try FileManager.default.contentsOfDirectory(atPath: folder.path) where name.hasSuffix(".jpg") {
+      guard !needed.contains(String(name.dropLast(4))) else { continue }
+      try FileManager.default.removeItem(at: folder.appending(path: name))
+      removed += 1
+    }
+    return removed
+  }
+
+  /// Writes the cover thumbnail of `file` to `cover` unless it's there; whether one was made.
+  private static func makeCover(of file: URL, at cover: URL) throws -> Bool {
+    guard !FileManager.default.fileExists(atPath: cover.path),
+      let thumbnail = try? ComicBook(path: file.path).coverThumbnail()
+    else { return false }
+    try FileManager.default.createDirectory(at: cover.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try thumbnail.write(to: cover, options: .atomic)
+    return true
   }
 }

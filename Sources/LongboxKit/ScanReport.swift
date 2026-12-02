@@ -16,6 +16,8 @@ extension Longbox {
     public var unchanged = 0
     /// Cover thumbnails made.
     public var covers = 0
+    /// Cover thumbnails removed, their files being gone from the library.
+    public var coversRemoved = 0
     /// The ids of content roots that weren't reachable, whose rows were left as they were.
     public var unreachableRoots: [String] = []
 

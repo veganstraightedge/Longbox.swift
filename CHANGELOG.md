@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`Index.coverURL(fingerprint:indexURL:)`** and **`Index.coversFolder(indexURL:)`**: where a cover thumbnail is, without opening the index.
+- **A scan that reports progress and can be cancelled**: `scan(into:covers:batchSize:progress:)` is async; it commits each batch of files (200 by default) in one transaction, reports `ScanProgress` (files scanned of the total, and the root) after it, yields between batches, and stops with `CancellationError` when its task is cancelled, keeping what it indexed. The plain `scan(into:covers:)` commits in batches too.
+- **Scans remove cover thumbnails** whose fingerprints no indexed issue has (`ScanReport.coversRemoved`); covers of unreachable roots' issues stay.
 - **When an issue was added**: an `added` column in the index (`IssueDetails.added`), the time the file was first seen, kept when it changes or moves. An older index gets the column, filled with each file's modification time. The OPDS server's Recently Added sorts by it. Documented in `doc/library-format.md`.
 - **`Library.applyPendingChange(_:index:originals:force:)`**: applies one queued change; with `force`, even though its file changed since it was queued. A missing issue or a taken destination is still a conflict. `longbox pending` lists each change's id, and `longbox pending apply --force ID` forces one.
 - **`Library.inProgressIssues(in:)`**: issues left past their first page and not read, most recently read first, from one pass over the progress files.

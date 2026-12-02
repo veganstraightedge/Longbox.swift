@@ -120,7 +120,7 @@ public final class OPDSServer: @unchecked Sendable {
 
   /// The issue with `fingerprint`, or else a not-found error.
   private func issue(_ fingerprint: String) throws -> Longbox.IssueDetails {
-    guard let issue = try index.issue(fingerprint: fingerprint) else {
+    guard let issue = try library.issue(fingerprint: fingerprint, index: index) else {
       throw OPDSServerError.noIssue(fingerprint)
     }
     return issue

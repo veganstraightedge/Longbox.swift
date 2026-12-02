@@ -85,4 +85,20 @@ import Testing
     #expect(try scanned.index.issue(fingerprint: saga.fingerprint)?.path == "Inbox/Saga v01 001 (2012) copy.cbz")
     #expect(try scanned.index.issue(fingerprint: "0") == nil)
   }
+
+  @Test func prefersAReachableFileWithTheFingerprint() throws {
+    var scanned = try library()
+    let saga = try scanned.issue("Publishers/Image/Saga v01 (2012)/Saga v01 001 (2012).cbz")
+    var offline = saga
+    offline.root = "archive"
+    offline.path = "Inbox/A First Copy.cbz"
+    try scanned.index.save(offline)
+    scanned.library.configuration.contentRoots.append(
+      Longbox.ContentRoot(id: "archive", path: "/Volumes/LongboxSpecNeverMounted/Longbox"))
+
+    #expect(try scanned.index.issue(fingerprint: saga.fingerprint)?.root == "archive")
+    let found = try scanned.library.issue(fingerprint: saga.fingerprint, index: scanned.index)
+    #expect(found?.root == "main")
+    #expect(found?.path == "Inbox/Saga v01 001 (2012) copy.cbz")
+  }
 }

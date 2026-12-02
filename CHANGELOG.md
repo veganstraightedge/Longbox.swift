@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Library.issue(fingerprint:index:)`** and **`Index.issues(fingerprint:)`**: of the files that share a fingerprint, the first by root and path that can be reached.
+
+### Fixed
+
+- **The OPDS server serves a reachable copy** of a comic whose fingerprint is shared, rather than answering 404 because the first copy by root and path is on an unplugged drive.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

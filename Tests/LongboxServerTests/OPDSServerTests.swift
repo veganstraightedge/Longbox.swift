@@ -254,8 +254,19 @@ import Testing
     let offline = try await saga(in: served, json: true)
     #expect(offline.acquisitionLinks.isEmpty)
     #expect(offline.pageStreamLink == nil)
-    let file = try await served.response("/opds/issues/\(try served.issue(sagaOne).fingerprint)/file")
+    let sandman = "Publishers/DC Comics/Sandman, The v02 (1989)/Sandman, The v02 001 (1989).cbz"
+    let file = try await served.response("/opds/issues/\(try served.issue(sandman).fingerprint)/file")
     #expect(file.status == 404)
+  }
+
+  @Test func servesAReachableCopyOfAFileWhoseDriveIsUnplugged() async throws {
+    let served = try ServedLibrary()
+    let saga = try served.issue(sagaOne)
+    try served.unplugDrive()
+    // The Inbox, on the laptop, has a copy with the same fingerprint.
+    let file = try await served.response("/opds/issues/\(saga.fingerprint)/file")
+    #expect(file.status == 200)
+    #expect(file.body.count == saga.size)
   }
 
   @Test func keepsItsSavedCoverWhileItsDriveIsUnplugged() async throws {

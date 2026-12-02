@@ -22,8 +22,12 @@ import Testing
     #expect(try Longbox.SearchQuery("Series:Saga").terms == [.field(.series, "Saga")])
   }
 
-  @Test func readsAnUnknownFieldAsText() throws {
-    #expect(try Longbox.SearchQuery("Batman:Year").terms == [.text("Batman:Year")])
+  @Test func refusesAnUnknownField() {
+    #expect(throws: LongboxError.invalidQuery("unknown field batman")) { try Longbox.SearchQuery("Batman:Year") }
+  }
+
+  @Test func readsAColonAfterOtherCharactersAsText() throws {
+    #expect(try Longbox.SearchQuery("12:30").terms == [.text("12:30")])
   }
 
   @Test func readsEveryField() throws {

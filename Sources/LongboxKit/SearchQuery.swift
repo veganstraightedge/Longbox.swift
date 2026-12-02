@@ -7,8 +7,8 @@ extension Longbox {
   /// A search, such as `publisher:Image writer:"Kelly Sue" saga`.
   ///
   /// Terms are separated by spaces, and all of them have to match. A term is `field:value`,
-  /// `field:"quoted value"`, or bare text, which is searched for in every full-text column. A term
-  /// whose field isn't a ``SearchField`` is bare text.
+  /// `field:"quoted value"`, or bare text, which is searched for in every full-text column. A field
+  /// that isn't a ``SearchField`` is an error.
   public struct SearchQuery: Equatable, Hashable, Sendable {
     /// The query as written.
     public var text: String
@@ -18,8 +18,8 @@ extension Longbox {
 
     /// Reads the query `text`.
     ///
-    /// - Throws: ``LongboxError/invalidQuery(_:)`` for an unclosed quote, a field with no value, or a
-    ///   `read:` or `missing:` value it doesn't know.
+    /// - Throws: ``LongboxError/invalidQuery(_:)`` for an unclosed quote, an unknown field, a field
+    ///   with no value, or a `read:` or `missing:` value it doesn't know.
     public init(_ text: String) throws {
       self.text = text
       terms = try Self.words(in: text).map(Self.term(from:))
@@ -40,9 +40,11 @@ extension Longbox {
     }
 
     private static func term(from word: String) throws -> SearchTerm {
-      guard let colon = word.firstIndex(of: ":"),
-        let field = SearchField(rawValue: word[..<colon].lowercased())
+      guard let colon = word.firstIndex(of: ":"), !word[..<colon].isEmpty,
+        word[..<colon].allSatisfy({ $0.isASCII && $0.isLetter })
       else { return .text(unquoted(word)) }
+      let name = word[..<colon].lowercased()
+      guard let field = SearchField(rawValue: name) else { throw LongboxError.invalidQuery("unknown field \(name)") }
 
       let value = unquoted(String(word[word.index(after: colon)...]))
       guard !value.isEmpty else { throw LongboxError.invalidQuery("no value for \(word)") }

@@ -17,7 +17,7 @@
 - A content root is reachable when its folder exists. Volume UUIDs and security-scoped bookmarks are left to the app.
 - The full-text index is kept in step with `issues` by SQLite triggers (`issues_after_insert`, `…_delete`, `…_update`), which the spec's schema doesn't list.
 - Bare search text is an FTS5 phrase with a prefix match on its last word (`"fall in lo"*`), so `sag` finds Saga. Text fields use `LIKE` (case-insensitive for ASCII only, as SQLite's `LIKE` is), with `%` and `_` escaped.
-- An unknown `field:` in a query is bare text (`Batman:Year` searches for that text). `read:` takes only yes/no and `missing:` only metadata; anything else is an error.
+- A query word is a field term when the text before its first colon is ASCII letters; an unknown field is an error (per the format's clarifications), and a colon after anything else (`12:30`) is text. `read:` takes only yes/no and `missing:` only metadata.
 - Search results with no publisher (or series, volume, number) sort first, as an empty string.
 - Issue details fall back per field: ComicInfo.xml, then the file name, then the folders. The series from a file or folder name keeps its sorted form (`Sandman, The`); it's not turned back into `The Sandman`.
 - `tags` in the index holds the file name's `@Tags` (ComicInfo.Issue has no Tags element), comma-separated.

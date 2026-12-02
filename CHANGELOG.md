@@ -30,4 +30,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Favorites** in `_longbox/favorites.yml`: `Library.favorites()`, `isFavorite(_:)` and `setFavorite(_:_:)`.
 - **`IssueReference.matches(_:)`**: whether a reference points at an issue.
 - **Editing `_longbox.yml`** as `config.rb` did: `Configuration.add(_:to:)` and `remove(_:from:)` for `publishers`, `tags` and `exceptions` (squished, without repeats, sorted), `addPublisherAlias(_:for:)` and `removePublisherAlias(_:)`, `canonicalPublisher(_:)`, and `lines(forKey:)` to show any key.
+- **`Library.location(of:)`**, **`issue(atFile:index:)`** and **`url(of:)`**: between a comic file and its content root and path.
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

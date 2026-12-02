@@ -3,6 +3,8 @@
 ## TODO
 
 - OPDS server: more facets (format, publisher) and per-issue entry documents, as the Ruby side plans too.
+- A way to tell when a content root becomes reachable (a mount watcher), so the app can rescan it; the app's list asks for it, and it's left to the app for now (NSWorkspace mount notifications are macOS-only).
+- An In Progress search term (such as `read:started`), if the Ruby side agrees; `Library.inProgressIssues(in:)` covers the app for now.
 
 ## Decisions to review
 
@@ -44,3 +46,9 @@
 - OPDS server: Hummingbird 2.29 (builds for iOS) behind a custom `HTTPResponder`, so routing mirrors the Ruby server's single `route` method; `OPDSServer.respond(method:path:query:)` is plain Swift, and serializes requests with a lock (SQLite and the YAML files aren't built for concurrent writers). Files stream in 1 MiB chunks. Headers it sets are limited to content-type, -length, -disposition and location. Errors (a bad query, a missing page) answer 404 with the error's message, as the Ruby server does. Page scaling uses ImageIO (re-encoded at quality 0.85); `pageCount` comes from the index, else the archive. `serve` scans first, as the Ruby CLI does. `LongboxServer` is its own product so `LongboxKit` stays free of HTTP.
 - Test fixtures use only `/Volumes/LongboxSpecNeverMounted/…` for offline roots, so a test scan can never write a marker or backup onto a real drive. Side effect of the derived id: a library whose `id` was never written gets a new id, and so a new index, if its folder moves; it keeps the old one once any setting has been saved.
 - ComicRack `.cbl` follows the Ruby side: the two fixtures are its real files from DieselTech/CBL-ReadingLists, and the `lightning` fixture library mirrors its. Export writes the earliest indexed year of the issue's series and volume as `Volume` (falling back to the issue's year). Series matching is exact apart from case (no aliases or "The" handling). ComicRack's `<Id>` GUIDs and `<Matchers>` are ignored on import and not written. AEXML writes attributes in name order and indents with tabs, so exported files differ in layout from Nokogiri's.
+- Exact matches are `field:=value` / `field:="quoted value"`: whole value, case-insensitive (`lower(a) = lower(b)`, so ASCII-only case folding); `field:=""` matches NULL or empty. Chosen over a quoted-equals syntax because `=` right after the colon can't be mistaken for part of a substring search value, and it works unquoted in the shell (`longbox search publisher:=Image`).
+- `added` is a new index column (REAL, seconds since 1970), backfilled with `mtime` in older indexes. Recently Added in the OPDS server sorts by `added` newest first, then path.
+- A file shared by fingerprint is served from the first reachable copy by root and path (`Library.issue(fingerprint:index:)`). `Index.resolve` is unchanged: it has no notion of reachability.
+- Scans: the async scan commits every 200 files (one SQLite transaction each) and yields between batches, so other work on the same actor can run; the sync scan batches its commits the same way. A cancelled scan doesn't remove rows of files gone or record the scan. Covers whose fingerprint no row has are removed at the end of a finished scan, even with `--no-covers`.
+- Forcing a pending change skips only the "changed since queued" check; a taken destination is never overwritten and a missing issue can't be forced.
+- In Progress: entries past page 1 and not read, resolved through the index, most recently updated first, each issue once.

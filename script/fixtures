@@ -7,6 +7,7 @@
 require 'base64'
 require 'fileutils'
 require 'tmpdir'
+require 'zlib'
 
 ROOT     = File.expand_path('..', __dir__)
 LIBRARY  = File.join(ROOT, 'Tests/LongboxKitTests/Fixtures/library')
@@ -135,6 +136,30 @@ make_cbz(
     'Tags' => 'space opera',
     'GTIN' => '9781607066019',
   }
+)
+
+# A comic with two big pages (a PNG and a JPEG copy of it, 600 × 900), to check scaling pages.
+def solid_png(width, height)
+  chunk = lambda do |type, data|
+    [data.bytesize].pack('N') + type + data + [Zlib.crc32(type + data)].pack('N')
+  end
+  rows   = ("\x00" + ("\xC0\x40\x40".b * width)) * height
+  header = [width, height, 8, 2, 0, 0, 0].pack('NNCCCCC')
+  "\x89PNG\r\n\x1A\n".b + chunk.call('IHDR', header) + chunk.call('IDAT', Zlib::Deflate.deflate(rows)) +
+    chunk.call('IEND', '')
+end
+
+big_png = solid_png(600, 900)
+big_jpeg = Dir.mktmpdir do |folder|
+  File.binwrite(File.join(folder, 'page.png'), big_png)
+  system('sips', '-s', 'format', 'jpeg', File.join(folder, 'page.png'), '--out', File.join(folder, 'page.jpg'),
+         out: File::NULL, exception: true)
+  File.binread(File.join(folder, 'page.jpg'))
+end
+make_cbz(
+  File.join(EXTRA, 'large-pages.cbz'),
+  pages: { '01.png' => big_png, '02.jpg' => big_jpeg },
+  info: { 'Series' => 'Big Pages', 'Number' => '1', 'Publisher' => 'Image', 'PageCount' => '2' }
 )
 puts "Built #{EXTRA}"
 

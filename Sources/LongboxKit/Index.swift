@@ -90,8 +90,10 @@ extension Longbox {
     }
 
     /// The issues whose row matches the SQL condition `condition`.
-    func issues(where condition: String, _ values: [SQLiteDatabase.Value] = []) throws -> [IssueDetails] {
-      try database.rows("SELECT * FROM issues WHERE \(condition) ORDER BY id", values).map(Self.details(from:))
+    func issues(
+      where condition: String, _ values: [SQLiteDatabase.Value] = [], orderedBy order: String = "id"
+    ) throws -> [IssueDetails] {
+      try database.rows("SELECT * FROM issues WHERE \(condition) ORDER BY \(order)", values).map(Self.details(from:))
     }
 
     /// How many issues full-text search finds for `query`, in FTS5 syntax.

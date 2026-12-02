@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Longbox.IssueImages`**: an issue's cover (the one saved beside the index, else made from the file) and its pages, read one at a time without extracting, always as JPEG (a JPEG page that needs no scaling is sent as stored; anything else is re-encoded at quality 85), scaled down to a maximum width. `pageCount()` is nil when the file can't be reached.
+- **`Index.issue(fingerprint:)`**: the issue with a fingerprint; of several files with the same one, the first by root and path.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **OPDS catalogs as comic sources**, through [ComicBookSourceOPDS.swift](https://github.com/veganstraightedge/ComicBookSourceOPDS.swift): `{name, kind: opds, url}` in `_longbox/sources.yml` (http or https only). A catalog's login is `sources: {<name>: {username, password}}` in `~/.config/longbox/credentials.yml` (`Credentials.sourceLogins`, under the same mode 600 rule), matched by the source's exact name; without one it's asked anonymously. `Longbox.userAgent` (`Longbox/<version>`) is sent to catalogs.
+- **`Library.removeSource(named:)`**, **`browse(sourceNamed:groupID:cursor:credentials:session:)`** and **`search(sources:credentials:session:)`**, which searches every source (the first page of each).
+- **`longbox sources [list | add NAME --folder PATH | add NAME --opds URL | remove NAME | browse NAME [GROUP_ID] [--cursor C] | search QUERY… | download SOURCE ITEM_ID…]`**, as the longbox gem has it.
+
+### Changed
+
+- **`SourceRegistration`** keeps a folder's root or a catalog's URL as `location`; make one with `.folder(name:root:)` or `.opds(name:url:)`. `sources search` now searches every source, rather than one named source.
+
 ## [0.4.0] - 2026-12-02
 
 ### Added

@@ -24,6 +24,11 @@ import Testing
     #expect(credentials.comicVineAPIKey == "key-from-file")
   }
 
+  @Test func readsSourceLogins() throws {
+    let credentials = try Longbox.Credentials.load(environment: [:], file: credentialsFile(permissions: 0o600))
+    #expect(credentials.sourceLogins == ["Friend's Longbox": Longbox.SourceLogin(username: "reader", password: "secret")])
+  }
+
   @Test func refusesAFileOthersCanRead() throws {
     let file = try credentialsFile(permissions: 0o644)
     #expect(throws: LongboxError.credentialsNotPrivate(file.path)) {

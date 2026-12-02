@@ -15,13 +15,15 @@ struct SourcesDownloadCommand: AsyncParsableCommand {
   @Argument(help: "The source's name.")
   var name: String
 
-  @Argument(help: "Item ids, as `sources search` lists them.")
+  @Argument(help: "Item ids, as `sources search` or `sources browse` lists them.")
   var items: [String]
 
   func run() async throws {
     let library = try options.open()
     let index = try options.index(of: library)
-    for result in try await library.download(itemIDs: items, from: name, index: index) {
+    let results = try await library.download(
+      itemIDs: items, from: name, index: index, credentials: try Longbox.Credentials.load())
+    for result in results {
       switch result.outcome {
       case .imported: print("Imported \(result.path ?? "")")
       case .destinationExists: print("Skipped \(result.source.lastPathComponent): \(result.path ?? "") is taken")

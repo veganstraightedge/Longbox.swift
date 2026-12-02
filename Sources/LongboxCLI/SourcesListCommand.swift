@@ -13,7 +13,7 @@ struct SourcesListCommand: ParsableCommand {
 
   func run() throws {
     for registration in try options.open().sourceRegistrations() {
-      print("\(registration.name) (\(registration.kind.rawValue)): \(registration.root)")
+      print("\(registration.name) (\(registration.kind.rawValue)): \(registration.location)")
     }
   }
 }

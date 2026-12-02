@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" 
+    xmlns:dcterms="http://purl.org/dc/terms/"
+    xmlns:opds="http://opds-spec.org/2010/catalog" 
+    xmlns:pse="http://vaemendis.net/opds-pse/ns"
+    xmlns:thr="http://purl.org/syndication/thread/1.0">
+
+    <id>urn:lrr:0</id>
+
+    <link rel="self" href="/api/opds" type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+    <link rel="start" href="/api/opds" type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+
+    <link rel="next" href="/api/opds?start=15" type="application/atom+xml;profile=opds-catalog;kind=navigation" />
+
+    <title>LANraragi Demo</title>
+    <updated>2010-01-10T10:03:10Z</updated>
+    <subtitle>LANraragi Demo, running in Docker @ TVC-16</subtitle>
+    <icon>/favicon.ico</icon>
+    <author>
+        <name>0.9.82</name>
+        <uri>http://github.org/Difegue/LANraragi</uri>
+    </author>
+
+    <link rel="http://opds-spec.org/facet" 
+        href="/api/opds"
+        title="All Archives" 
+        opds:facetGroup="Categories" 
+        opds:activeFacet="true" />
+ 
+    
+    <link rel="http://opds-spec.org/facet" 
+        href="/api/opds?category=SET_1589919095"
+        title="Fate/GO Memo"  
+        opds:facetGroup="Categories" 
+        thr:count="2" />
+    
+    <link rel="http://opds-spec.org/facet" 
+        href="/api/opds?category=SET_1589919074"
+        title="group:wadamemo"  
+        opds:facetGroup="Categories" 
+        />
+    
+    <link rel="http://opds-spec.org/facet" 
+        href="/api/opds?category=SET_1589919075"
+        title="jojo&#39;s"  
+        opds:facetGroup="Categories" 
+        />
+    
+    <link rel="http://opds-spec.org/facet" 
+        href="/api/opds?category=SET_1589919132"
+        title="PDF Files"  
+        opds:facetGroup="Categories" 
+        thr:count="2" />
+    
+    <link rel="http://opds-spec.org/facet" 
+        href="/api/opds?category=SET_1589919077"
+        title="sega"  
+        opds:facetGroup="Categories" 
+        />
+    
+
+    
+    <entry>
+        <title>Fate GO MEMO 3</title>
+        <id>urn:lrr:fa74bc15e7dd2b6ec0dc2e10cc7cd4942867318a</id>
+        <updated>1970-01-01T00:00:00Z</updated>
+        <published>1970-01-01T00:00:00Z</published>
+        <author>
+            <name>WADA Rco</name>
+        </author>
+        <rights></rights>
+        <dcterms:language></dcterms:language>
+        <dcterms:publisher>wadamemo</dcterms:publisher>
+        <dcterms:issued>C95</dcterms:issued>
+        
+        <category term="Archive" />
+        
+        <summary>event:C95, group:wadamemo, artist:WADA Rco, series:Fate Grand Order, parody:fate grand order, character:bb, character:leonardo da vinci, character:valkyrie, artbook, full color, category:non-h, source:e-hentai.org/g/1820649/284e83de7d</summary>
+
+        <link rel="alternate" href="/api/opds/fa74bc15e7dd2b6ec0dc2e10cc7cd4942867318a"
+            type="application/atom+xml;type=entry;profile=opds-catalog" />
+
+        <link rel="http://opds-spec.org/image" href="/api/archives/fa74bc15e7dd2b6ec0dc2e10cc7cd4942867318a/thumbnail" type="image/jpeg" />
+        <link rel="http://opds-spec.org/image/thumbnail" href="/api/archives/fa74bc15e7dd2b6ec0dc2e10cc7cd4942867318a/thumbnail"
+            type="image/jpeg" />
+        <link rel="http://opds-spec.org/acquisition" href="/api/archives/fa74bc15e7dd2b6ec0dc2e10cc7cd4942867318a/download" title="Download/Read"
+            type="application/x-cbz" />
+        <link rel="http://vaemendis.net/opds-pse/stream" type="image/jpeg"
+            href="/api/opds/fa74bc15e7dd2b6ec0dc2e10cc7cd4942867318a/pse?page=%7BpageNumber%7D" pse:count="30"
+             pse:lastRead="21"  
+            />
+        <link type="text/html" rel="alternate" title="Open in LANraragi" href="/reader?id=fa74bc15e7dd2b6ec0dc2e10cc7cd4942867318a" />
+    </entry>
+    
+    <entry>
+        <title>Ghost in the Shell 1.5 - Human-Error Processor vol01ch01</title>
+        <id>urn:lrr:4857fd2e7c00db8b0af0337b94055d8445118630</id>
+        <updated>1970-01-01T00:00:00Z</updated>
+        <published>1970-01-01T00:00:00Z</published>
+        <author>
+            <name>shirow masamune</name>
+        </author>
+        <rights></rights>
+        <dcterms:language></dcterms:language>
+        <dcterms:publisher></dcterms:publisher>
+        <dcterms:issued></dcterms:issued>
+        
+        <category term="Archive" />
+        
+        <summary>artist:shirow masamune</summary>
+
+        <link rel="alternate" href="/api/opds/4857fd2e7c00db8b0af0337b94055d8445118630"
+            type="application/atom+xml;type=entry;profile=opds-catalog" />
+
+        <link rel="http://opds-spec.org/image" href="/api/archives/4857fd2e7c00db8b0af0337b94055d8445118630/thumbnail" type="image/jpeg" />
+        <link rel="http://opds-spec.org/image/thumbnail" href="/api/archives/4857fd2e7c00db8b0af0337b94055d8445118630/thumbnail"
+            type="image/jpeg" />
+        <link rel="http://opds-spec.org/acquisition" href="/api/archives/4857fd2e7c00db8b0af0337b94055d8445118630/download" title="Download/Read"
+            type="application/x-cbz" />
+        <link rel="http://vaemendis.net/opds-pse/stream" type="image/jpeg"
+            href="/api/opds/4857fd2e7c00db8b0af0337b94055d8445118630/pse?page=%7BpageNumber%7D" pse:count="26"
+             pse:lastRead="19"  
+             pse:lastReadDate="2026-07-03T00:43:44Z" />
+        <link type="text/html" rel="alternate" title="Open in LANraragi" href="/reader?id=4857fd2e7c00db8b0af0337b94055d8445118630" />
+    </entry>
+    
+    <entry>
+        <title>Rohan Kishibe goes to Gucci</title>
+        <id>urn:lrr:e4c422fd10943dc169e3489a38cdbf57101a5f7e</id>
+        <updated>1970-01-01T00:00:00Z</updated>
+        <published>1970-01-01T00:00:00Z</published>
+        <author>
+            <name></name>
+        </author>
+        <rights></rights>
+        <dcterms:language></dcterms:language>
+        <dcterms:publisher></dcterms:publisher>
+        <dcterms:issued></dcterms:issued>
+        
+        <category term="Archive" />
+        
+        <summary>parody: jojo&#39;s bizarre adventure, rating:⭐⭐</summary>
+
+        <link rel="alternate" href="/api/opds/e4c422fd10943dc169e3489a38cdbf57101a5f7e"
+            type="application/atom+xml;type=entry;profile=opds-catalog" />
+
+        <link rel="http://opds-spec.org/image" href="/api/archives/e4c422fd10943dc169e3489a38cdbf57101a5f7e/thumbnail" type="image/jpeg" />
+        <link rel="http://opds-spec.org/image/thumbnail" href="/api/archives/e4c422fd10943dc169e3489a38cdbf57101a5f7e/thumbnail"
+            type="image/jpeg" />
+        <link rel="http://opds-spec.org/acquisition" href="/api/archives/e4c422fd10943dc169e3489a38cdbf57101a5f7e/download" title="Download/Read"
+            type="application/x-cbz" />
+        <link rel="http://vaemendis.net/opds-pse/stream" type="image/jpeg"
+            href="/api/opds/e4c422fd10943dc169e3489a38cdbf57101a5f7e/pse?page=%7BpageNumber%7D" pse:count="17"
+             pse:lastRead="1"  
+             pse:lastReadDate="2026-07-03T00:43:54Z" />
+        <link type="text/html" rel="alternate" title="Open in LANraragi" href="/reader?id=e4c422fd10943dc169e3489a38cdbf57101a5f7e" />
+    </entry>
+    
+    <entry>
+        <title>Saturn Backup Cartridge - Japanese Manual</title>
+        <id>urn:lrr:e69e43e1355267f7d32a4f9b7f2fe108d2401ebf</id>
+        <updated>1970-01-01T00:00:00Z</updated>
+        <published>1970-01-01T00:00:00Z</published>
+        <author>
+            <name></name>
+        </author>
+        <rights></rights>
+        <dcterms:language></dcterms:language>
+        <dcterms:publisher></dcterms:publisher>
+        <dcterms:issued></dcterms:issued>
+        
+        <category term="Archive" />
+        
+        <summary>character:segata sanshiro, rating:⭐</summary>
+
+        <link rel="alternate" href="/api/opds/e69e43e1355267f7d32a4f9b7f2fe108d2401ebf"
+            type="application/atom+xml;type=entry;profile=opds-catalog" />
+
+        <link rel="http://opds-spec.org/image" href="/api/archives/e69e43e1355267f7d32a4f9b7f2fe108d2401ebf/thumbnail" type="image/jpeg" />
+        <link rel="http://opds-spec.org/image/thumbnail" href="/api/archives/e69e43e1355267f7d32a4f9b7f2fe108d2401ebf/thumbnail"
+            type="image/jpeg" />
+        <link rel="http://opds-spec.org/acquisition" href="/api/archives/e69e43e1355267f7d32a4f9b7f2fe108d2401ebf/download" title="Download/Read"
+            type="application/x-cbr" />
+        <link rel="http://vaemendis.net/opds-pse/stream" type="image/jpeg"
+            href="/api/opds/e69e43e1355267f7d32a4f9b7f2fe108d2401ebf/pse?page=%7BpageNumber%7D" pse:count="7"
+             pse:lastRead="7"  
+            />
+        <link type="text/html" rel="alternate" title="Open in LANraragi" href="/reader?id=e69e43e1355267f7d32a4f9b7f2fe108d2401ebf" />
+    </entry>
+    
+    <entry>
+        <title>vh</title>
+        <id>urn:lrr:5ffa482558669ef65ce630924ecbf754281e7769</id>
+        <updated>2022-09-13T14:46:55Z</updated>
+        <published>2022-09-13T14:46:55Z</published>
+        <author>
+            <name></name>
+        </author>
+        <rights></rights>
+        <dcterms:language></dcterms:language>
+        <dcterms:publisher></dcterms:publisher>
+        <dcterms:issued></dcterms:issued>
+        
+        <category term="Archive" />
+        
+        <summary>date_added:1663080415</summary>
+
+        <link rel="alternate" href="/api/opds/5ffa482558669ef65ce630924ecbf754281e7769"
+            type="application/atom+xml;type=entry;profile=opds-catalog" />
+
+        <link rel="http://opds-spec.org/image" href="/api/archives/5ffa482558669ef65ce630924ecbf754281e7769/thumbnail" type="image/jpeg" />
+        <link rel="http://opds-spec.org/image/thumbnail" href="/api/archives/5ffa482558669ef65ce630924ecbf754281e7769/thumbnail"
+            type="image/jpeg" />
+        <link rel="http://opds-spec.org/acquisition" href="/api/archives/5ffa482558669ef65ce630924ecbf754281e7769/download" title="Download/Read"
+            type="application/pdf" />
+        <link rel="http://vaemendis.net/opds-pse/stream" type="image/jpeg"
+            href="/api/opds/5ffa482558669ef65ce630924ecbf754281e7769/pse?page=%7BpageNumber%7D" pse:count="6"
+             pse:lastRead="5"  
+            />
+        <link type="text/html" rel="alternate" title="Open in LANraragi" href="/reader?id=5ffa482558669ef65ce630924ecbf754281e7769" />
+    </entry>
+    
+
+</feed>

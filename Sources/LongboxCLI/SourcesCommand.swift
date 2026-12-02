@@ -8,9 +8,10 @@ import ArgumentParser
 struct SourcesCommand: AsyncParsableCommand {
   static let configuration = CommandConfiguration(
     commandName: "sources",
-    abstract: "Get comic book files from sources registered in _longbox/sources.yml.",
+    abstract: "Comic sources in _longbox/sources.yml (OPDS logins go in ~/.config/longbox/credentials.yml).",
     subcommands: [
-      SourcesListCommand.self, SourcesAddCommand.self, SourcesSearchCommand.self, SourcesDownloadCommand.self,
+      SourcesListCommand.self, SourcesAddCommand.self, SourcesRemoveCommand.self, SourcesBrowseCommand.self,
+      SourcesSearchCommand.self, SourcesDownloadCommand.self,
     ],
     defaultSubcommand: SourcesListCommand.self
   )

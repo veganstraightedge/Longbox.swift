@@ -35,6 +35,7 @@ let package = Package(
     .package(url: "https://github.com/veganstraightedge/ComicInfoGrandComicsDatabase.swift.git", from: "0.3.0"),
     .package(url: "https://github.com/veganstraightedge/ComicBookSource.swift.git", from: "0.1.0"),
     .package(url: "https://github.com/veganstraightedge/OPDS.swift.git", from: "0.1.0"),
+    .package(url: "https://github.com/veganstraightedge/ComicBookSourceOPDS.swift.git", from: "0.1.0"),
     .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.29.0"),
     .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
   ],
@@ -46,6 +47,7 @@ let package = Package(
       dependencies: [
         .product(name: "AEXML", package: "AEXML"),
         .product(name: "ComicBookSource", package: "ComicBookSource.swift"),
+        .product(name: "ComicBookSourceOPDS", package: "ComicBookSourceOPDS.swift"),
         .product(name: "ComicInfoComicVine", package: "ComicInfoComicVine.swift"),
         .product(name: "ComicInfoGrandComicsDatabase", package: "ComicInfoGrandComicsDatabase.swift"),
         .product(name: "ComicInfoLocal", package: "ComicInfoLocal.swift"),

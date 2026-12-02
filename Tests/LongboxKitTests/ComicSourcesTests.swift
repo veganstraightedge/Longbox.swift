@@ -8,7 +8,7 @@ import Testing
   private func libraryWithSource() throws -> ScannedLibrary {
     let scanned = try ScannedLibrary()
     try scanned.library.addSource(
-      Longbox.SourceRegistration(name: "Shop", kind: .folder, root: Fixtures.url("source-folder").path))
+      .folder(name: "Shop", root: Fixtures.url("source-folder").path))
     return scanned
   }
 
@@ -28,7 +28,7 @@ import Testing
   @Test func refusesTheSameNameTwice() throws {
     let scanned = try libraryWithSource()
     #expect(throws: LongboxError.sourceExists("shop")) {
-      try scanned.library.addSource(Longbox.SourceRegistration(name: "shop", kind: .folder, root: "/tmp"))
+      try scanned.library.addSource(.folder(name: "shop", root: "/tmp"))
     }
   }
 

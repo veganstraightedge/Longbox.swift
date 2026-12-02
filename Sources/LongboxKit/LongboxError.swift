@@ -27,6 +27,8 @@ public enum LongboxError: Error, Equatable, LocalizedError {
   case invalidQuery(String)
   /// A publisher alias that already names another publisher.
   case aliasInUse(String, canonical: String)
+  /// Organizing asked of a library whose `organize` setting is off.
+  case organizingIsOff
 
   public var errorDescription: String? {
     switch self {
@@ -40,6 +42,7 @@ public enum LongboxError: Error, Equatable, LocalizedError {
     case .notInLibrary(let path): "Not in the library: \(path)"
     case .invalidQuery(let problem): "Invalid search: \(problem)"
     case .aliasInUse(let alias, let canonical): "\(alias) is already an alias of \(canonical)"
+    case .organizingIsOff: "Organizing is off for this library (organize: false in _longbox.yml)"
     }
   }
 }

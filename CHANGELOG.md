@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`Longbox.PendingChange`**: edits and moves queued in `_longbox/pending/<uuid>.yml`. `Library.queueEdit(of:changes:index:)` merges into an edit already queued for the issue, and shows the changes in the index straight away; `queueMove(of:to:)` replaces the destination of a move already queued.
+- **`Library.organize(index:dryRun:)`** and **`Longbox.Organizer`**: puts each issue at `Publishers/<Publisher>/<Series folder>/<file name>`, the file name from `filename_template` and the series folder from it without the number and with the first year of the series and volume. Publishers go by their canonical name; an issue with no publisher is grouped into its series folder in `Inbox/`; one with no series stays put. A taken destination is skipped, and a move into an unreachable root is queued. A dry run only says what would move.
 - **`IssueDetails.applying(_:)`**: details with `ComicInfo.xml` element changes made.
 
 ### Changed

@@ -17,7 +17,7 @@ import Testing
     #expect(issue.series == "Saga")
     #expect(issue.number == "1")
     #expect(issue.publisher == "Image")
-    #expect(tags == ["Adult", "Favorite"])
+    #expect(tags == ["@Adult", "@Favorite"])
   }
 
   @Test func readsComicInfo() throws {

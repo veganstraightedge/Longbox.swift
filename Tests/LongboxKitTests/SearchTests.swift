@@ -39,6 +39,12 @@ import Testing
     #expect(try library.paths(#""fall in love""#) == [sagaOneCopy, sagaOne])
   }
 
+  @Test func matchesEachBareWordOnItsOwn() throws {
+    let library = try ScannedLibrary()
+    #expect(try library.paths("vaugh sag") == [sagaOneCopy, sagaOne, sagaThree])
+    #expect(try library.paths("vaughan sandman").isEmpty)
+  }
+
   @Test func needsEveryTermToMatch() throws {
     let library = try ScannedLibrary()
     #expect(try library.paths("saga number:3") == [sagaThree])

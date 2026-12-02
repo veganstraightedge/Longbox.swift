@@ -53,7 +53,7 @@ extension Longbox {
     public var editor: String?
     public var summary: String?
     public var genre: String?
-    /// The `@Tags` in the file name, comma-separated.
+    /// The `@Tags` in the file name, space-separated, such as `@Adult`.
     public var tags: String?
     public var characters: String?
     public var teams: String?
@@ -154,12 +154,12 @@ extension Longbox {
     }
 
     /// What a file name, without its extension, says about the comic, read with comicinfo's
-    /// `FilenameCleaner` after cleaning it, and the `@Tags` in it, without the `@`.
+    /// `FilenameCleaner` after cleaning it, and the `@Tags` in it.
     static func parseFilename(
       _ name: String, cleaner: ComicInfo.FilenameCleaner
     ) -> (issue: ComicInfo.Issue, tags: [String]) {
       let cleaned = cleaner.clean(name)
-      let tags = cleaned.matches(of: /@(\w+)/).map { String($0.output.1) }
+      let tags = cleaned.matches(of: /@\w+/).map { String($0.output) }
       let withoutTags = cleaned.replacing(/@\w+/, with: "")
       return (cleaner.parse(withoutTags), tags)
     }
@@ -178,7 +178,7 @@ extension Longbox {
       number = number ?? parsed.number
       year = year ?? parsed.year
       publisher = publisher ?? publisherFolder ?? parsed.publisher
-      if !tags.isEmpty { self.tags = tags.joined(separator: ", ") }
+      if !tags.isEmpty { self.tags = tags.joined(separator: " ") }
     }
   }
 }

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`tags` in the index keeps the `@`**, space-separated (`@Adult @Favorite`), as the library format now says.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

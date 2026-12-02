@@ -90,6 +90,7 @@ extension Longbox.Library {
     var files: [(root: Longbox.ContentRoot, url: URL, path: String)] = []
     var roots: [Longbox.ContentRoot] = []
     var unseen: [String: [String: Longbox.IssueDetails]] = [:]
+    var movedAdded: [String: Double] = [:]
     var unreachable: [String] = []
 
     for root in configuration.contentRoots {
@@ -98,12 +99,20 @@ extension Longbox.Library {
         continue
       }
       roots.append(root)
-      unseen[root.id] = Dictionary(uniqueKeysWithValues: try index.issues(root: root.id).map { ($0.path, $0) })
-      files += try comicFiles(in: root).map { (root, $0.url, $0.path) }
+      let known = Dictionary(uniqueKeysWithValues: try index.issues(root: root.id).map { ($0.path, $0) })
+      let found = try comicFiles(in: root)
+      let foundPaths = Set(found.map(\.path))
+      for gone in known.values where !foundPaths.contains(gone.path) {
+        guard let added = gone.added else { continue }
+        movedAdded[Longbox.ScanState.movedKey(root: root.id, fingerprint: gone.fingerprint, size: gone.size)] = added
+      }
+      unseen[root.id] = known
+      files += found.map { (root, $0.url, $0.path) }
     }
 
     var state = Longbox.ScanState(
       files: files, roots: roots, cleaner: configuration.filenameCleaner, covers: covers, unseen: unseen)
+    state.movedAdded = movedAdded
     state.report.unreachableRoots = unreachable
     return state
   }
@@ -119,7 +128,11 @@ extension Longbox.Library {
       if let existing, existing.size == values.fileSize, existing.modified == modified {
         state.report.unchanged += 1
       } else {
-        let details = try Longbox.IssueDetails.read(file, root: root.id, path: path, cleaner: state.cleaner)
+        var details = try Longbox.IssueDetails.read(file, root: root.id, path: path, cleaner: state.cleaner)
+        if existing == nil {
+          let key = Longbox.ScanState.movedKey(root: root.id, fingerprint: details.fingerprint, size: details.size)
+          details.added = state.movedAdded[key]
+        }
         try index.save(details)
         fingerprint = details.fingerprint
         if existing == nil { state.report.added += 1 } else { state.report.updated += 1 }

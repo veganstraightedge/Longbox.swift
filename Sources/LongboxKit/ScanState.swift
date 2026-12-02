@@ -17,6 +17,14 @@ extension Longbox {
     let covers: Bool
     /// The indexed issues of each reachable root not yet seen, by path.
     var unseen: [String: [String: IssueDetails]]
+    /// When each file gone from a root was added, by root, fingerprint and size, so a file another
+    /// app only renamed or moved within its root keeps it.
+    var movedAdded: [String: Double] = [:]
+
+    /// The key of ``movedAdded``.
+    static func movedKey(root: String, fingerprint: String, size: Int) -> String {
+      "\(root)\u{1F}\(fingerprint)\u{1F}\(size)"
+    }
     var next = 0
     var report = ScanReport()
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A file another app renamed or moved within its content root keeps its `added` time**: a scan matches it to the file gone from that root by fingerprint and size, as the longbox gem does.
+
 ## [0.8.0] - 2026-12-02
 
 ### Changed

@@ -33,6 +33,20 @@ import Testing
     #expect(try scanned.issue("Inbox/Saga 002.cbz").added == issue.added)
   }
 
+  @Test func keepsItWhenAnotherAppMovesTheFileWithinItsRoot() throws {
+    let scanned = try ScannedLibrary()
+    let issue = try scanned.issue(sagaTwo)
+    Thread.sleep(forTimeInterval: 1.1)
+    let root = scanned.library.metadataRoot
+    try FileManager.default.createDirectory(at: root.appending(path: "Inbox/Saga"), withIntermediateDirectories: true)
+    try FileManager.default.moveItem(at: root.appending(path: sagaTwo), to: root.appending(path: "Inbox/Saga/Saga 2.cbz"))
+
+    let report = try scanned.library.scan(into: scanned.index)
+    #expect(report.added == 1)
+    #expect(report.removed == 1)
+    #expect(try scanned.issue("Inbox/Saga/Saga 2.cbz").added == issue.added)
+  }
+
   @Test func addsTheColumnToAnOlderIndex() throws {
     let url = try Fixtures.temporaryFolder().appending(path: "index.sqlite3")
     var old = Longbox.IssueDetails(

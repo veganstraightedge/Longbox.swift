@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
 ### Added
 
 - **OPDS catalogs as comic sources**, through [ComicBookSourceOPDS.swift](https://github.com/veganstraightedge/ComicBookSourceOPDS.swift): `{name, kind: opds, url}` in `_longbox/sources.yml` (http or https only). A catalog's login is `sources: {<name>: {username, password}}` in `~/.config/longbox/credentials.yml` (`Credentials.sourceLogins`, under the same mode 600 rule), matched by the source's exact name; without one it's asked anonymously. `Longbox.userAgent` (`Longbox/<version>`) is sent to catalogs.

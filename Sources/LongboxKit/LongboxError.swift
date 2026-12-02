@@ -1,0 +1,42 @@
+//
+// LongboxError.swift
+// LongboxKit
+//
+
+import Foundation
+
+/// The errors LongboxKit throws.
+public enum LongboxError: Error, Equatable, LocalizedError {
+  /// A folder with no `_longbox.yml`.
+  case notALibrary(String)
+  /// A folder that already holds a `_longbox.yml`.
+  case alreadyALibrary(String)
+  /// A Longbox file whose YAML isn't what Longbox expects.
+  case invalidYAML(String)
+  /// A content root id that `_longbox.yml` doesn't list.
+  case unknownContentRoot(String)
+  /// A content root that isn't reachable now, such as a drive that isn't plugged in.
+  case unreachableContentRoot(String)
+  /// A List, or smart list, with no file.
+  case noSuchList(String)
+  /// A position outside a List.
+  case noSuchListItem(Int)
+  /// A file that isn't in the library.
+  case notInLibrary(String)
+  /// A search query that can't be read.
+  case invalidQuery(String)
+
+  public var errorDescription: String? {
+    switch self {
+    case .notALibrary(let path): "Not a Longbox library (no _longbox.yml): \(path)"
+    case .alreadyALibrary(let path): "Already a Longbox library: \(path)"
+    case .invalidYAML(let problem): "Invalid YAML: \(problem)"
+    case .unknownContentRoot(let id): "No content root named \(id)"
+    case .unreachableContentRoot(let id): "Content root \(id) isn't reachable"
+    case .noSuchList(let name): "No list named \(name)"
+    case .noSuchListItem(let index): "No item \(index) in the list"
+    case .notInLibrary(let path): "Not in the library: \(path)"
+    case .invalidQuery(let problem): "Invalid search: \(problem)"
+    }
+  }
+}

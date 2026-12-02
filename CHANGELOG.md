@@ -10,4 +10,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Package scaffold**: the `LongboxKit` library and the `longbox` command-line tool, with `longbox version`.
+- **`Longbox.Configuration`**: a library's `_longbox.yml`. It reads the scripts' keys and the new ones (`id`, `name`, `organize`, `filename_template`, `content_roots`, `inbox_root`, `publishers_root`), each with its default, keeps keys it doesn't know, writes times as quoted ISO 8601 UTC strings, and turns an old `sync_destination` into an `archive` content root holding `Publishers/`.
 - **`doc/library-format.md`**: the library format that LongboxKit and the [longbox](https://github.com/veganstraightedge/longbox) gem both implement.

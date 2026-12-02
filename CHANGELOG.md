@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`Longbox.WatchFolder`** and **`longbox watch DIR [--move] [--interval SECONDS]`**, as the longbox gem has them: polls a folder (30 seconds apart by default) and imports each comic file once its size is the same two polls running, then organizes. Hidden files and folders and partial downloads (`.part`, `.!qB`, `.tmp`, `.crdownload`) are skipped, and each file is imported once. `poll(index:)` looks once; `run(index:interval:polls:wait:onResults:)` keeps looking, waiting with the `wait` given.
+- **`longbox in-progress`**: the issues being read, past page 1 and not read, most recently read first.
+
 ### Fixed
 
 - **A file another app renamed or moved within its content root keeps its `added` time**: a scan matches it to the file gone from that root by fingerprint and size, as the longbox gem does.

@@ -16,6 +16,7 @@ struct LongboxCommand: AsyncParsableCommand {
       InitCommand.self, ScanCommand.self, SearchCommand.self, PublishersCommand.self, SeriesCommand.self,
       IssuesCommand.self, ListsCommand.self, SmartListsCommand.self, FavoritesCommand.self, EditCommand.self,
       MetadataCommand.self, SourcesCommand.self, ServeCommand.self, OrganizeCommand.self, ImportCommand.self,
+      WatchCommand.self, InProgressCommand.self,
       CleanCommand.self,
       DoctorCommand.self, PendingCommand.self, SyncCommand.self, ConfigCommand.self, VersionCommand.self,
     ]

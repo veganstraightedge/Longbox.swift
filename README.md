@@ -67,6 +67,8 @@ longbox metadata fetch|apply FILE… [--match ID] [--offline]
 longbox sources [list | add NAME --folder PATH | add NAME --opds URL | remove NAME | browse NAME [GROUP_ID] [--cursor C] | search QUERY… | download SOURCE ITEM_ID…]
 longbox organize [--dry-run]
 longbox import FILE… [--move]
+longbox watch DIR [--move] [--interval SECONDS]
+longbox in-progress
 longbox clean [--dry-run]
 longbox doctor [--deep]
 longbox pending [apply]

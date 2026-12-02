@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`longbox serve [--bind ADDRESS] [--port PORT] [--user USER --password PASSWORD]`**: scans, then serves the library over OPDS until stopped.
 - **`LongboxServer`**, a new library product: serves a library as an OPDS catalog, as the longbox gem's `longbox serve` does, with [OPDS.swift](https://github.com/veganstraightedge/OPDS.swift) for the feeds and [Hummingbird](https://github.com/hummingbird-project/hummingbird) 2 for HTTP. `OPDSServer` answers requests; `OPDSService` runs it (127.0.0.1:8080 by default, HTTP Basic auth with a user and password, or `LONGBOX_USER` and `LONGBOX_PASSWORD`).
   - OPDS 1.2 (Atom) under `/opds` and OPDS 2.0 (JSON) under `/opds/v2`; `/` redirects to `/opds`.
   - A root navigation feed (Publishers, Series, Lists, Recently Added, Search), and acquisition feeds for each publisher, series, List, Recently Added and search, 50 issues a page (`?page=N`), with a Read facet (`?read=yes|no`).

@@ -37,6 +37,21 @@ try library.save(&list)
 - **Organizing** moves issues into `Publishers/<Publisher>/<Series>/` with names from `filename_template`. Moves into a content root that's offline, and metadata edits made while it is, wait in `_longbox/pending/` until it's back.
 - **Cleaning**, **importing**, **doctor** and **sync** port the scripts' `issues.rb`, `repackage.rb`, `library.rb` and `sync.rb` to library code, with no shelling out, so they work on iOS too.
 
+## Serving a library over OPDS
+
+The `LongboxServer` library serves a library as an OPDS catalog, so readers such as Panels and Chunky can browse it, download comics and stream their pages. It's a separate product, so apps that only need `LongboxKit` don't take on an HTTP server.
+
+```swift
+import LongboxServer
+
+let server = OPDSServer(library: library, index: index)
+try await OPDSService(server: server, bind: "0.0.0.0", port: 8080).run()
+```
+
+- OPDS 1.2 (Atom) is under `/opds`, OPDS 2.0 (JSON) under `/opds/v2`, with publishers, series, Lists, Recently Added and search, 50 issues a page, and a Read facet.
+- Issue files, covers and pages are at `/opds/issues/<fingerprint>/file`, `/cover` and `/pages/<n>?width=`. Streaming a page records it as reading progress.
+- It listens on 127.0.0.1:8080 unless told otherwise. With a user and password (or `LONGBOX_USER` and `LONGBOX_PASSWORD`), it asks for HTTP Basic auth.
+
 ## Command-line tool
 
 ```sh
@@ -56,6 +71,7 @@ longbox clean [--dry-run]
 longbox doctor [--deep]
 longbox pending [apply]
 longbox sync DESTINATION
+longbox serve [--bind ADDRESS] [--port PORT] [--user USER --password PASSWORD]
 longbox config [KEY [add|remove VALUE…]]
 longbox version
 ```

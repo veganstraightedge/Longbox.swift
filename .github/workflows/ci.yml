@@ -50,6 +50,9 @@ jobs:
       - name: Build library for iOS
         run: xcodebuild -scheme LongboxKit -destination "generic/platform=iOS" build
 
+      - name: Build the server library for iOS
+        run: xcodebuild -scheme LongboxServer -destination "generic/platform=iOS" build
+
   lint:
     name: Code Formatting
     runs-on: xcode-27
@@ -86,6 +89,9 @@ jobs:
 
       - name: Build the library
         run: swift build --target LongboxKit --configuration release
+
+      - name: Build the server library
+        run: swift build --target LongboxServer --configuration release
 
       - name: Build the CLI
         run: swift build --product longbox --configuration release

@@ -2,7 +2,8 @@
 
 ## TODO
 
-- `longbox serve` (OPDS) is left out of the Swift CLI for now.
+- OPDS server: more facets (format, publisher) and per-issue entry documents, as the Ruby side plans too.
+- Remove cover thumbnails of files that are gone from the library.
 
 ## Decisions to review
 
@@ -41,4 +42,5 @@
 - Sources: only `kind: folder` exists so far; other kinds in `sources.yml` are skipped. A relative `root` is relative to the metadata root; `longbox sources add` stores an absolute path. Source names are matched in any case and must be unique. `sources download` takes item ids as `sources search` prints them and builds the item from its id (enough for a folder source). Downloads are imported with `move`, then organized when `organize` is on. `sources add` is a CLI addition not in the coordinator's list.
 - Covers are made during scan for every comic (new, changed or unchanged) whose `covers/<fingerprint>.jpg` is missing; a comic whose cover can't be read gets none and is tried again on the next scan. Covers of files gone from the library aren't removed.
 - The derived id hashes the metadata root's `URL.standardizedFileURL.path` (no trailing slash, symlinks not resolved), as UTF-8. Writers of `_longbox.yml`: `init`, `config` changes, `sync` (stamping `last_synced`), and any `Library.save()` a caller makes; organize doesn't add learned publishers to the `publishers` list.
+- OPDS server: Hummingbird 2.29 (builds for iOS) behind a custom `HTTPResponder`, so routing mirrors the Ruby server's single `route` method; `OPDSServer.respond(method:path:query:)` is plain Swift, and serializes requests with a lock (SQLite and the YAML files aren't built for concurrent writers). Files stream in 1 MiB chunks. Headers it sets are limited to content-type, -length, -disposition and location. Errors (a bad query, a missing page) answer 404 with the error's message, as the Ruby server does. Page scaling uses ImageIO (re-encoded at quality 0.85); `pageCount` comes from the index, else the archive. `serve` scans first, as the Ruby CLI does. `LongboxServer` is its own product so `LongboxKit` stays free of HTTP.
 - Test fixtures use only `/Volumes/LongboxSpecNeverMounted/…` for offline roots, so a test scan can never write a marker or backup onto a real drive. Side effect of the derived id: a library whose `id` was never written gets a new id, and so a new index, if its folder moves; it keeps the old one once any setting has been saved.
